@@ -1,0 +1,347 @@
+import json
+import hashlib
+from datetime import datetime
+from typing import Dict, Any, List, Optional
+
+import numpy as np
+import pandas as pd
+
+from backend.database import get_connection
+from backend.feature_extraction import FeatureExtractor, FEATURE_NAMES
+from backend.models.xgb_authenticator import XGBKeystrokeAuthenticator
+from backend.models.anomaly_detector import BehavioralAnomalyDetector
+from backend.dataset_generator import generate_benchmark_keystroke_dataset
+
+class AuthenticationEngine:
+    """
+    Coordinates Data Preprocessing, Feature Extraction, Model Training,
+    Profile Creation, and Real-Time Decision Logic.
+    """
+
+    def __init__(self):
+        self.xgb_authenticator = XGBKeystrokeAuthenticator()
+        # Train initial XGBoost model if not already trained
+        if self.xgb_authenticator.model is None:
+            self.train_baseline_model()
+
+    def hash_password(self, password: str) -> str:
+        return hashlib.sha256(password.encode("utf-8")).hexdigest()
+
+    def train_baseline_model(self) -> Dict[str, Any]:
+        """
+        Loads the benchmark cohort and combines it with enrolled user profiles from SQLite,
+        then trains the multi-class XGBoost model.
+        """
+        import time
+        dyn_seed = int(time.time()) % 10000 + 42
+        df_x, sr_y = generate_benchmark_keystroke_dataset(num_users=10, samples_per_user=35, random_state=dyn_seed)
+
+        # Pull all enrolled behavioral samples from SQLite database
+        try:
+            conn = get_connection()
+            cursor = conn.cursor()
+            cursor.execute("""
+                SELECT u.username, s.features_json 
+                FROM behavioral_samples s
+                JOIN users u ON s.user_id = u.id
+                WHERE s.sample_type = 'enrollment'
+            """)
+            rows = cursor.fetchall()
+            conn.close()
+
+            user_samples: Dict[str, List[List[float]]] = {}
+            for r in rows:
+                u = r["username"]
+                try:
+                    data = json.loads(r["features_json"])
+                    vec = data.get("feature_vector")
+                    if vec and len(vec) == len(FEATURE_NAMES):
+                        user_samples.setdefault(u, []).append(vec)
+                except Exception:
+                    pass
+
+            extra_records = []
+            extra_labels = []
+            for username, vecs in user_samples.items():
+                if len(vecs) > 0:
+                    arr_vecs = np.array(vecs)
+                    base_mean = np.mean(arr_vecs, axis=0)
+                    base_std = np.std(arr_vecs, axis=0)
+                    # Safe std floor for jittering
+                    safe_std = np.maximum(base_std, [10.0]*5 + [15.0]*6 + [0.8] + [0.1]*2 + [35.0]*3 + [0.08, 15.0])
+
+                    # Include all real captured vectors
+                    for v in vecs:
+                        extra_records.append(v)
+                        extra_labels.append(username)
+
+                    # Synthesize slight variations to provide enough training rows per enrolled user
+                    needed = max(0, 30 - len(vecs))
+                    for _ in range(needed):
+                        jitter = np.random.normal(base_mean, safe_std * 0.35)
+                        extra_records.append(jitter.tolist())
+                        extra_labels.append(username)
+
+            if extra_records:
+                df_extra = pd.DataFrame(extra_records, columns=FEATURE_NAMES)
+                sr_extra = pd.Series(extra_labels)
+                df_x = pd.concat([df_x, df_extra], ignore_index=True)
+                sr_y = pd.concat([sr_y, sr_extra], ignore_index=True)
+        except Exception as e:
+            print(f"[WARN] Error fetching enrolled samples for XGBoost training: {e}")
+
+        metrics = self.xgb_authenticator.train(df_x, sr_y)
+        return metrics
+
+    def register_user(self, username: str, password: str, full_name: str = "") -> Dict[str, Any]:
+        conn = get_connection()
+        cursor = conn.cursor()
+        now = datetime.now().isoformat()
+        pwd_hash = self.hash_password(password)
+
+        try:
+            cursor.execute(
+                "INSERT INTO users (username, password_hash, full_name, created_at) VALUES (?, ?, ?, ?)",
+                (username, pwd_hash, full_name or username, now)
+            )
+            conn.commit()
+            user_id = cursor.lastrowid
+            return {"status": "success", "user_id": user_id, "username": username}
+        except Exception as e:
+            return {"status": "error", "message": f"User already exists or database error: {str(e)}"}
+        finally:
+            conn.close()
+
+    def enroll_sample(self, username: str, raw_keystrokes: List[Dict], raw_mouse: List[Dict]) -> Dict[str, Any]:
+        """
+        Phase 1 & 2 & 3: Extracts features from enrollment typing/mouse session
+        and updates the user's Behavioral Baseline Profile.
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("SELECT id, baseline_profile, enrollment_count FROM users WHERE username = ?", (username,))
+        row = cursor.fetchone()
+        if not row:
+            conn.close()
+            return {"status": "error", "message": f"User '{username}' not found. Please register first."}
+
+        user_id = row["id"]
+        enrollment_count = row["enrollment_count"] or 0
+        existing_profile = json.loads(row["baseline_profile"]) if row["baseline_profile"] else None
+
+        # Feature Extraction (Phase 2)
+        extracted = FeatureExtractor.extract_features(raw_keystrokes, raw_mouse)
+        feature_vector = extracted["feature_vector"]
+
+        # Store raw behavioral sample
+        now = datetime.now().isoformat()
+        cursor.execute("""
+            INSERT INTO behavioral_samples (user_id, sample_type, keystroke_data, mouse_data, features_json, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (user_id, "enrollment", json.dumps(raw_keystrokes), json.dumps(raw_mouse), json.dumps(extracted), now))
+
+        # Retrieve all enrollment feature vectors for this user to compute statistical baseline
+        cursor.execute("""
+            SELECT features_json FROM behavioral_samples WHERE user_id = ? AND sample_type = 'enrollment'
+        """, (user_id,))
+        sample_rows = cursor.fetchall()
+        all_vectors = []
+        for s_row in sample_rows:
+            try:
+                data = json.loads(s_row["features_json"])
+                all_vectors.append(data["feature_vector"])
+            except Exception:
+                pass
+
+        # Update User Behavioral Profile (Phase 3)
+        updated_profile = BehavioralAnomalyDetector.create_user_profile(all_vectors)
+        new_count = len(all_vectors)
+        is_enrolled = 1 if new_count >= 3 else 0  # Requires at least 3 samples to be marked ready
+
+        cursor.execute("""
+            UPDATE users SET
+                baseline_profile = ?,
+                enrollment_count = ?,
+                is_enrolled = ?
+            WHERE id = ?
+        """, (json.dumps(updated_profile), new_count, is_enrolled, user_id))
+
+        conn.commit()
+        conn.close()
+
+        return {
+            "status": "success",
+            "username": username,
+            "enrollment_count": new_count,
+            "is_enrolled": bool(is_enrolled),
+            "needed_for_full_enrollment": max(0, 3 - new_count),
+            "features_extracted": extracted["feature_dict"],
+            "sample_counts": extracted["sample_counts"]
+        }
+
+    def authenticate(self, username: str, password: str, raw_keystrokes: List[Dict], raw_mouse: List[Dict]) -> Dict[str, Any]:
+        """
+        Phase 4: Real-time Authentication
+        1. Verifies password
+        2. Computes behavioral anomaly score against user profile
+        3. Computes XGBoost model prediction
+        4. Makes Access Decision (GRANTED, STEP_UP_2FA, DENIED)
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("SELECT id, password_hash, baseline_profile, is_enrolled FROM users WHERE username = ?", (username,))
+        user = cursor.fetchone()
+
+        now = datetime.now().isoformat()
+
+        if not user:
+            conn.close()
+            return {"decision": "DENIED", "reason": "User not found", "risk_level": "CRITICAL", "confidence_score": 0.0}
+
+        # 1. Password check
+        pwd_hash = self.hash_password(password)
+        if pwd_hash != user["password_hash"]:
+            conn.close()
+            return {"decision": "DENIED", "reason": "Invalid credentials", "risk_level": "CRITICAL", "confidence_score": 0.0}
+
+        # 2. Extract features from current login attempt
+        extracted = FeatureExtractor.extract_features(raw_keystrokes, raw_mouse)
+        feature_vector = extracted["feature_vector"]
+
+        # Check if user has enrolled profile
+        baseline_profile = json.loads(user["baseline_profile"]) if user["baseline_profile"] else None
+        
+        if not baseline_profile:
+            # First-time login or baseline not ready: prompt enrollment
+            conn.close()
+            return {
+                "decision": "STEP_UP_2FA",
+                "risk_level": "MODERATE",
+                "confidence_score": 50.0,
+                "trust_score": 50.0,
+                "anomaly_score": 0.5,
+                "decision_message": f"Biometric profile for '{username}' is not enrolled yet. Please complete enrollment in Phase 3.",
+                "reason": "Biometric profile not enrolled yet. Please complete enrollment.",
+                "feature_dict": extracted["feature_dict"],
+                "xgb_verification": {
+                    "claimed_user": username,
+                    "is_identity_match": False,
+                    "predicted_user": "Not Enrolled"
+                }
+            }
+
+        # Check if mouse telemetry was meaningfully present (or keystroke-only password entry)
+        has_mouse = bool(
+            len(raw_mouse) >= 5 
+            and extracted["sample_counts"]["mouse_points"] >= 5 
+            and extracted["feature_dict"]["mouse_mean_velocity"] > 15.0
+        )
+        # Anomaly scoring (context-aware: purely cadence-driven if no mouse activity)
+        anomaly_result = BehavioralAnomalyDetector.score_sample(feature_vector, baseline_profile, has_mouse=has_mouse)
+
+        # XGBoost prediction
+        xgb_result = self.xgb_authenticator.verify_claimed_user(username, feature_vector)
+
+        decision = anomaly_result["decision"]
+        anomaly_score = anomaly_result["anomaly_score"]
+        trust_score = anomaly_result["trust_score"]
+
+        # Log authentication event
+        cursor.execute("""
+            INSERT INTO auth_logs (user_id, username, event_type, decision, confidence_score, anomaly_score, risk_level, details_json, timestamp)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            user["id"], username, "login", decision, trust_score, anomaly_score,
+            anomaly_result["risk_level"], json.dumps({
+                "anomaly_result": anomaly_result,
+                "xgb_result": xgb_result,
+                "features": extracted["feature_dict"]
+            }), now
+        ))
+        conn.commit()
+        conn.close()
+
+        return {
+            "decision": decision,
+            "username": username,
+            "trust_score": trust_score,
+            "anomaly_score": anomaly_score,
+            "risk_level": anomaly_result["risk_level"],
+            "decision_message": anomaly_result["decision_message"],
+            "top_deviations": anomaly_result["top_deviations"],
+            "xgb_verification": xgb_result,
+            "feature_metrics": extracted["feature_dict"],
+            "sample_counts": extracted["sample_counts"]
+        }
+
+    def continuous_monitor(self, username: str, raw_keystrokes: List[Dict], raw_mouse: List[Dict]) -> Dict[str, Any]:
+        """
+        Phase 4: Real-time Continuous Monitoring & Anomaly Detection
+        Tracks ongoing user activity during active session to detect session hijacking or unauthorized access.
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("SELECT id, baseline_profile FROM users WHERE username = ?", (username,))
+        user = cursor.fetchone()
+        now = datetime.now().isoformat()
+
+        if not user or not user["baseline_profile"]:
+            conn.close()
+            return {"status": "unmonitored", "reason": "No enrolled profile"}
+
+        baseline_profile = json.loads(user["baseline_profile"])
+        extracted = FeatureExtractor.extract_features(raw_keystrokes, raw_mouse)
+        feature_vector = extracted["feature_vector"]
+
+        has_mouse = bool(len(raw_mouse) >= 5 and extracted["sample_counts"]["mouse_points"] >= 5)
+        anomaly_result = BehavioralAnomalyDetector.score_sample(feature_vector, baseline_profile, has_mouse=has_mouse)
+        decision = anomaly_result["decision"]
+
+        # Log continuous monitor event
+        cursor.execute("""
+            INSERT INTO auth_logs (user_id, username, event_type, decision, confidence_score, anomaly_score, risk_level, details_json, timestamp)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            user["id"], username, "continuous_monitor", decision,
+            anomaly_result["trust_score"], anomaly_result["anomaly_score"],
+            anomaly_result["risk_level"], json.dumps(anomaly_result), now
+        ))
+        conn.commit()
+        conn.close()
+
+        return {
+            "status": "monitored",
+            "decision": decision,
+            "trust_score": anomaly_result["trust_score"],
+            "anomaly_score": anomaly_result["anomaly_score"],
+            "risk_level": anomaly_result["risk_level"],
+            "decision_message": anomaly_result["decision_message"],
+            "top_deviations": anomaly_result["top_deviations"],
+            "current_metrics": extracted["feature_dict"]
+        }
+
+    def get_system_audit_logs(self, limit: int = 50) -> List[Dict]:
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT id, username, event_type, decision, confidence_score, anomaly_score, risk_level, timestamp
+            FROM auth_logs ORDER BY id DESC LIMIT ?
+        """, (limit,))
+        rows = cursor.fetchall()
+        logs = [dict(r) for r in rows]
+        conn.close()
+        return logs
+
+    def get_registered_users(self, include_demo: bool = False) -> List[Dict]:
+        conn = get_connection()
+        cursor = conn.cursor()
+        if include_demo:
+            cursor.execute("SELECT id, username, full_name, created_at, is_enrolled, enrollment_count FROM users ORDER BY id ASC")
+        else:
+            cursor.execute("SELECT id, username, full_name, created_at, is_enrolled, enrollment_count FROM users WHERE username NOT IN ('alice_admin', 'bob_engineer') ORDER BY id ASC")
+        rows = cursor.fetchall()
+        conn.close()
+        return [dict(r) for r in rows]

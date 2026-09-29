@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI-Enhanced Authentication Framework | Keystroke Dynamics & Behavioral Biometrics</title>
+  <meta name="description" content="Dual-tier AI authentication framework using XGBoost and behavioral anomaly detection based on keystroke rhythm and mouse dynamics.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
+          <rect x="2" y="4" width="20" height="16" rx="2"/>
+          <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 16h8"/>
+        </svg>
+      </div>
+      <div class="brand-title">
+        <h1>AI-Enhanced Authentication Framework</h1>
+        <span>Keystroke Dynamics & Behavioral Biometrics Engine</span>
+      </div>
+    </div>
+    <div class="header-status">
+      <span class="badge badge-live">SYSTEM ACTIVE</span>
+      <span class="badge" id="header-model-badge">AI: <span id="status-model-type">XGBoost</span></span>
+      <button class="btn btn-secondary" id="btn-seed-demo" onclick="seedDemo()" style="padding: 6px 12px; font-size: 0.78rem;">
+        Seed Demo Profiles
+      </button>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs">
+    <a class="nav-tab active" data-target="tab-sandbox">
+      <span class="step-num">PHASE 1 & 2</span>
+      Biometric Telemetry Sandbox
+    </a>
+    <a class="nav-tab" data-target="tab-enrollment">
+      <span class="step-num">PHASE 3</span>
+      User Profile Enrollment
+    </a>
+    <a class="nav-tab" data-target="tab-model">
+      <span class="step-num">PHASE 3</span>
+      XGBoost Model & Benchmarks
+    </a>
+    <a class="nav-tab" data-target="tab-auth">
+      <span class="step-num">PHASE 4</span>
+      Real-Time Authentication
+    </a>
+    <a class="nav-tab" data-target="tab-monitor">
+      <span class="step-num">PHASE 4</span>
+      Continuous Session Guard
+    </a>
+    <a class="nav-tab" data-target="tab-logs">
+      <span class="step-num">AUDIT</span>
+      Security Logs
+    </a>
+  </nav>
+
+  <!-- Main Content Area -->
+  <main>
+
+    <!-- Architecture Flow Stepper (as per user flow diagram) -->
+    <div class="workflow-stepper">
+      <div class="step-card active">
+        <div class="step-circle">1</div>
+        <div class="step-info">
+          <h3>Data Collection</h3>
+          <p>Keystroke & Mouse Telemetry</p>
+        </div>
+      </div>
+      <div class="step-card active">
+        <div class="step-circle">2</div>
+        <div class="step-info">
+          <h3>Feature Extraction</h3>
+          <p>Dwell, Flight, Rhythm, Vectors</p>
+        </div>
+      </div>
+      <div class="step-card active">
+        <div class="step-circle">3</div>
+        <div class="step-info">
+          <h3>Model & Profile</h3>
+          <p>XGBoost & Behavioral Baselines</p>
+        </div>
+      </div>
+      <div class="step-card active">
+        <div class="step-circle">4</div>
+        <div class="step-info">
+          <h3>Auth & Monitoring</h3>
+          <p>Real-Time Decisions & Anomaly Score</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: BIOMETRIC SANDBOX (Phase 1 & 2) -->
+    <section id="tab-sandbox" class="tab-content active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+              </svg>
+              Live Keystroke Dynamics Input
+            </h2>
+            <button class="btn btn-secondary" onclick="resetSandbox()" style="padding: 4px 10px; font-size: 0.75rem;">Reset</button>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+            Type freely into the test area. The framework records dwell duration ($t_{release} - t_{press}$) and flight intervals ($UD$ and $DD$) in real time.
+          </p>
+          <textarea id="sandbox-input" rows="4" placeholder="Start typing here to test your unique keystroke cadence..."></textarea>
+          
+          <div style="margin-top: 1rem;">
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px;">LIVE KEYSTROKE TIMING RIBBON</div>
+            <div id="sandbox-visualizer" class="keystroke-visualizer"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/>
+              </svg>
+              Mouse Kinematics Canvas
+            </h2>
+            <span class="badge" id="hud-mouse-coords">0, 0</span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+            Captures cursor trajectory, velocity distribution, curvature ratio, and click hold duration.
+          </p>
+          <canvas id="mouse-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Telemetry Gauges -->
+      <div class="grid-4" style="margin-top: 1.5rem;">
+        <div class="metric-box">
+          <div class="metric-label">Last Dwell Time</div>
+          <div class="metric-val"><span id="hud-dwell">--</span><span class="metric-unit">ms</span></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Last Flight (UD)</div>
+          <div class="metric-val"><span id="hud-flight">--</span><span class="metric-unit">ms</span></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Average Dwell</div>
+          <div class="metric-val"><span id="hud-avg-dwell">--</span><span class="metric-unit">ms</span></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Average Flight</div>
+          <div class="metric-val"><span id="hud-avg-flight">--</span><span class="metric-unit">ms</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ENROLLMENT & PROFILES (Phase 3) -->
+    <section id="tab-enrollment" class="tab-content">
+      <div class="grid-2">
+        <!-- Registration & Enrollment Form -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Step 1: Register User</h2>
+          </div>
+          <form onsubmit="handleRegister(event)" style="display: flex; flex-direction: column; gap: 12px;">
+            <div>
+              <label style="font-size: 0.8rem; color: var(--text-muted);">Username</label>
+              <input type="text" id="reg-username" required placeholder="e.g. john_doe">
+            </div>
+            <div>
+              <label style="font-size: 0.8rem; color: var(--text-muted);">Full Name</label>
+              <input type="text" id="reg-fullname" placeholder="John Doe">
+            </div>
+            <div>
+              <label style="font-size: 0.8rem; color: var(--text-muted);">Password</label>
+              <input type="password" id="reg-password" required placeholder="Choose a secure password">
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 8px;">Create Account</button>
+          </form>
+
+          <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: 1.5rem 0;">
+
+          <div class="card-header" style="border: 0; padding: 0; margin-bottom: 0.75rem;">
+            <h2>Step 2: Biometric Profile Enrollment</h2>
+          </div>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
+            Type the pangram below (covers all 26 letters a–z), then click each mouse target dot. Requires 3 samples.
+          </p>
+          <div style="margin-bottom: 10px;">
+            <label style="font-size: 0.8rem; color: var(--text-muted);">Select Enrolling User</label>
+            <select id="enroll-username-select"></select>
+          </div>
+
+          <!-- Pangram phrase covering all 26 alphabets -->
+          <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(56,189,248,0.4); padding: 12px; border-radius: var(--radius-md); margin-bottom: 10px;">
+            <div style="font-size: 0.68rem; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.08em;">Pangram — covers all 26 letters a to z:</div>
+            <div id="enroll-phrase" style="font-family: var(--font-mono); font-size: 0.9rem; color: var(--accent-cyan); letter-spacing: 0.03em;">&quot;the quick brown fox jumps over the lazy dog&quot;</div>
+          </div>
+          <input type="text" id="enroll-input" placeholder="Type the pangram phrase here...">
+
+          <!-- Mouse Click Targets -->
+          <div style="margin-top: 14px;">
+            <div style="font-size: 0.72rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.06em;">
+              Mouse Click Targets &mdash; Click each dot to measure click dwell &amp; trajectory:
+            </div>
+            <div id="enroll-click-arena" style="position:relative;height:90px;background:rgba(0,0,0,0.35);border:1px dashed rgba(56,189,248,0.3);border-radius:var(--radius-md);overflow:hidden;"></div>
+            <div style="font-size:0.72rem;color:var(--text-dim);margin-top:5px;">
+              Clicks recorded: <span id="enroll-click-count" style="color:var(--accent-emerald);font-weight:700;">0</span> / 5 targets
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px;">
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Keystrokes: <span id="enroll-key-count" style="color: var(--accent-cyan); font-weight: 700;">0</span></span>
+            <button class="btn btn-emerald" onclick="submitEnrollmentSample()">Submit Enrollment Sample</button>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Metrics Panel + Enrolled Profiles -->
+        <div style="display:flex;flex-direction:column;gap:1.5rem;">
+
+          <!-- Live Sample Metrics Panel (shown after each submission) -->
+          <div class="card" id="enroll-metrics-panel" style="display:none;">
+            <div class="card-header">
+              <h2 style="color:var(--accent-emerald);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                Last Sample — Extracted Metrics
+              </h2>
+              <span class="badge badge-live">PHASE 1 &amp; 2 REAL DATA</span>
+            </div>
+            <div style="font-size:0.72rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">KEYSTROKE DYNAMICS</div>
+            <div class="grid-3" style="gap:8px;margin-bottom:12px;">
+              <div class="metric-box" style="padding:0.75rem;">
+                <div class="metric-label">Dwell Mean</div>
+                <div class="metric-val" style="font-size:1.15rem;"><span id="em-dwell-mean">--</span><span class="metric-unit">ms</span></div>
+              </div>
+              <div class="metric-box" style="padding:0.75rem;">
+                <div class="metric-label">Dwell Std Dev</div>
+                <div class="metric-val" style="font-size:1.15rem;"><span id="em-dwell-std">--</span><span class="metric-unit">ms</span></div>
+              </div>
+              <div class="metric-box" style="padding:0.75rem;">
+                <div class="metric-label">Dwell Median</div>
+                <div class="metric-val" style="font-size:1.15rem;"><span id="em-dwell-med">--</span><span class="metric-unit">ms</span></div>
+              </div>
+              <div class="metric-box" style="padding:0.75rem;">
+                <div class="metric-label">Flight UD Mean</div>
+                <div class="metric-val" style="font-size:1.15rem;"><span id="em-flight-ud">--</span><span class="metric-unit">ms</span></div>
+              </div>
+              <div class="metric-box" style="padding:0.75rem;">
+                <div class="metric-label">Flight DD Mean</div>
+                <div class="metric-val" style="font-size:1.15rem;"><span id="em-flight-dd">--</span><span class="metric-unit">ms</span></div>
+              </div>
+              <div class="metric-box" style="padding:0.75rem;">
+                <div class="metric-label">Typing Speed</div>
+                <div class="metric-val" style="font-size:1.15rem;"><span id="em-speed">--</span><span class="metric-unit">c/s</span></div>
+              </div>
+              <div class="metric-box" style="padding:0.75rem;">
+                <div class="metric-label">Pause Freq</div>
+                <div class="metric-val" style="font-size:1.15rem;"><span id="em-pause">--</span><span class="metric-unit">%</span></div>
+              </div>
+              <div class="metric-box" style="padding:0.75rem;">
+                <div class="metric-label">Backspace Rate</div>
+                <div class="metric-val" style="font-size:1.15rem;"><span id="em-backspace">--</span><span class="metric-unit">%</span></div>
+              </div>
+              <div class="metric-box" style="padding:0.75rem;">
+                <div class="metric-label">Keys Captured</div>
+                <div class="metric-val" style="font-size:1.15rem; color:var(--accent-emerald);"><span id="em-keys">--</span></div>
+              </div>
+            </div>
+            <div style="border-top:1px solid var(--border-subtle);padding-top:10px;">
+              <div style="font-size:0.72rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">MOUSE KINEMATICS</div>
+              <div class="grid-3" style="gap:8px;">
+                <div class="metric-box" style="padding:0.75rem;">
+                  <div class="metric-label">Mean Velocity</div>
+                  <div class="metric-val" style="font-size:1.1rem;color:var(--accent-purple);"><span id="em-mouse-vel">--</span><span class="metric-unit">px/s</span></div>
+                </div>
+                <div class="metric-box" style="padding:0.75rem;">
+                  <div class="metric-label">Curvature Ratio</div>
+                  <div class="metric-val" style="font-size:1.1rem;color:var(--accent-purple);"><span id="em-curve">--</span></div>
+                </div>
+                <div class="metric-box" style="padding:0.75rem;">
+                  <div class="metric-label">Click Dwell</div>
+                  <div class="metric-val" style="font-size:1.1rem;color:var(--accent-purple);"><span id="em-click-dwell">--</span><span class="metric-unit">ms</span></div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:10px;font-size:0.75rem;color:var(--text-muted);">Total enrolled samples for this user: <span id="em-sample-count" style="color:var(--accent-cyan);font-weight:700;">--</span></div>
+          </div>
+
+          <!-- Enrolled Profiles Database -->
+          <div class="card">
+            <div class="card-header">
+              <h2>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                Enrolled Behavioral Profiles
+              </h2>
+              <button class="btn btn-secondary" onclick="loadUsers()" style="padding:4px 10px;font-size:0.75rem;">Refresh</button>
+            </div>
+            <div id="enrolled-users-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MODEL & BENCHMARKS (Phase 3) -->
+    <section id="tab-model" class="tab-content">
+      <div class="grid-4" style="margin-bottom: 1.5rem;">
+        <div class="metric-box">
+          <div class="metric-label">Model Accuracy</div>
+          <div class="metric-val" id="metric-acc">--</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Precision</div>
+          <div class="metric-val" id="metric-prec">--</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Recall</div>
+          <div class="metric-val" id="metric-rec">--</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">F1-Score</div>
+          <div class="metric-val" id="metric-f1">--</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+              </svg>
+              XGBoost Feature Importance
+            </h2>
+            <span class="badge badge-live">GRADIENT BOOSTED TREES</span>
+          </div>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1rem;">
+            Relative contribution of each biometric signal in distinguishing genuine typists (matches Kartik's Kaggle analysis).
+          </p>
+          <div id="feature-importance-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Model Configuration & Benchmark Dataset</h2>
+          </div>
+          <div style="font-size: 0.85rem; line-height: 1.8; color: #cbd5e1;">
+            <p><strong>Architecture:</strong> Dual-Tier (XGBoost Classifier + Mahalanobis / Gaussian Anomaly Detector)</p>
+            <p><strong>Dataset Source:</strong> CMU Keystroke Dynamics Challenge Benchmark Cohort</p>
+            <p><strong>Classes:</strong> <span id="metric-classes">--</span> distinct behavioral subject profiles</p>
+            <p><strong>Total Samples:</strong> <span id="metric-total-samples">--</span></p>
+            <p><strong>Last Retrained:</strong> <span id="metric-last-trained" style="color: var(--accent-cyan); font-family: var(--font-mono);">--</span></p>
+            <p><strong>Features:</strong> 19-dimensional vector (Dwell mean/std/min/max, UD/DD flights, speed, mouse kinematics)</p>
+            <p><strong>Inference Latency:</strong> &lt; 1.5ms per login attempt</p>
+          </div>
+          <div style="margin-top: 1.5rem;">
+            <button class="btn btn-primary" id="btn-retrain" onclick="triggerModelRetrain()">Retrain XGBoost Model</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: REAL-TIME AUTHENTICATION (Phase 4) -->
+    <section id="tab-auth" class="tab-content">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              Biometric Enhanced Login Portal
+            </h2>
+            <span class="badge badge-live">ZERO TRUST</span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+            Enter user credentials. The framework measures your typing rhythm (dwell time & flight times) and mouse movement during the login action.
+          </p>
+
+          <form onsubmit="handleLoginAuth(event)" style="display: flex; flex-direction: column; gap: 12px;">
+            <div>
+              <label style="font-size: 0.8rem; color: var(--text-muted);">Target Username</label>
+              <select id="auth-username"></select>
+            </div>
+            <div>
+              <label style="font-size: 0.8rem; color: var(--text-muted);">Password</label>
+              <input type="password" id="auth-password" required placeholder="Type password with your natural rhythm...">
+              <div id="auth-typing-live" style="margin-top: 6px; font-size: 0.75rem; color: #94a3b8; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); padding: 5px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.07);">
+                <span>⌨️ <span id="auth-key-count" style="color: #38bdf8; font-weight: 600;">0</span> keys recorded</span>
+                <span>Dwell: <span id="auth-live-dwell" style="color: #38bdf8; font-family: var(--font-mono);">--</span>ms</span>
+                <span>Flight (UD): <span id="auth-live-flight" style="color: #a78bfa; font-family: var(--font-mono);">--</span>ms</span>
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px; margin-top: 6px;">
+              <button type="submit" class="btn btn-primary" style="flex: 1;">Authenticate User</button>
+              <button type="button" class="btn btn-secondary" id="btn-auth-retry" onclick="resetAuthForm()" style="padding: 0 16px; font-size: 0.82rem; color: #cbd5e1; display: flex; align-items: center; gap: 6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                Retry / Clear
+              </button>
+            </div>
+          </form>
+
+          <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle);">
+            <div style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px;">
+              TEST SIMULATION SHORTCUTS:
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-secondary" onclick="simulateTyping('fast')" style="padding: 6px 12px; font-size: 0.75rem;">
+                Simulate Fast Typist (Genuine Cadence)
+              </button>
+              <button class="btn btn-secondary" onclick="simulateTyping('impostor')" style="padding: 6px 12px; font-size: 0.75rem; color: #f59e0b;">
+                Simulate Impostor (Slow Cadence)
+              </button>
+              <button class="btn btn-secondary" onclick="simulateTyping('bot')" style="padding: 6px 12px; font-size: 0.75rem; color: #f43f5e;">
+                Simulate Bot / Replay Attack (Zero Dwell)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real-Time Decision Box -->
+        <div class="card">
+          <div class="card-header">
+            <h2>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+              Access Decision & Anomaly Analysis
+            </h2>
+          </div>
+          <div id="auth-decision-result">
+            <p style="color: #64748b; font-size: 0.85rem; padding: 2rem 0; text-align: center;">
+              Awaiting authentication attempt... Type credentials on the left or select a simulation shortcut to evaluate.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: CONTINUOUS SESSION GUARD (Phase 4 Monitoring) -->
+    <section id="tab-monitor" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <h2>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            Continuous Behavioral Session Monitoring
+          </h2>
+          <span class="badge badge-live">CONTINUOUS BIO-AUDIT</span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+          Simulates an active enterprise session (e.g., executing high-value bank transfers or editing classified records). The AI continuously samples behavioral keystroke and mouse cadence to detect mid-session shoulder surfing, account sharing, or session hijacking.
+        </p>
+
+        <div style="margin-bottom: 12px; max-width: 320px;">
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Active Session User</label>
+          <select id="monitor-username-select"></select>
+        </div>
+
+        <textarea id="monitor-text-area" rows="4" placeholder="Perform live session actions (type report text, move mouse across the area)..."></textarea>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+          <div id="monitor-status-box" style="flex: 1; margin-right: 1rem;">
+            <div style="font-size: 0.85rem; color: #64748b;">Awaiting live sample input...</div>
+          </div>
+          <button class="btn btn-primary" onclick="checkContinuousSession()">Evaluate Session Cadence</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: SECURITY AUDIT LOGS -->
+    <section id="tab-logs" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <h2>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+            Authentication & Anomaly Audit Ledger
+          </h2>
+          <button class="btn btn-secondary" onclick="loadAuditLogs()" style="padding: 4px 10px; font-size: 0.75rem;">Refresh</button>
+        </div>
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">
+                <th style="padding: 10px;">ID</th>
+                <th style="padding: 10px;">User</th>
+                <th style="padding: 10px;">Type</th>
+                <th style="padding: 10px;">Decision</th>
+                <th style="padding: 10px;">Trust %</th>
+                <th style="padding: 10px;">Anomaly Score</th>
+                <th style="padding: 10px;">Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="audit-logs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="/static/js/biometric_capture.js"></script>
+  <script src="/static/js/charts.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

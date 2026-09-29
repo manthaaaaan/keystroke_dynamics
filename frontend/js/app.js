@@ -1,0 +1,732 @@
+// Application Controller
+const API_BASE = '';
+
+let activeCapture = null;
+let currentDwellTimes = [];
+let currentFlightTimes = [];
+
+// Initialize on DOM load
+document.addEventListener('DOMContentLoaded', () => {
+  initTabs();
+  initCollectors();
+  loadSystemStatus();
+  loadModelMetrics();
+  loadUsers();
+  loadAuditLogs();
+});
+
+// Tab Switcher
+function initTabs() {
+  const tabs = document.querySelectorAll('.nav-tab');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', (e) => {
+      e.preventDefault();
+      tabs.forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+
+      tab.classList.add('active');
+      const targetId = tab.getAttribute('data-target');
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) targetEl.classList.add('active');
+    });
+  });
+}
+
+// Biometric Collectors Setup
+function initCollectors() {
+  // 1. Sandbox Collector (Phase 1 & 2 Tab)
+  const sandboxInput = document.getElementById('sandbox-input');
+  const visualizerStrip = document.getElementById('sandbox-visualizer');
+  const mouseCanvas = document.getElementById('mouse-canvas');
+
+  const sandboxCapture = new BiometricCapture({
+    onKeyCallback: (evt) => {
+      if (evt.type === 'up' && evt.dwellTime !== null) {
+        currentDwellTimes.push(evt.dwellTime);
+        document.getElementById('hud-dwell').innerText = Math.round(evt.dwellTime);
+        addKeyPill(visualizerStrip, evt.key, Math.round(evt.dwellTime));
+      }
+      if (evt.flightUD !== null) {
+        currentFlightTimes.push(evt.flightUD);
+        document.getElementById('hud-flight').innerText = Math.round(evt.flightUD);
+      }
+      updateCadenceHUD();
+    },
+    onMouseCallback: (m) => {
+      document.getElementById('hud-mouse-coords').innerText = `${Math.round(m.x)}, ${Math.round(m.y)}`;
+      BiometricVisualizer.drawMouseTrajectory(mouseCanvas, sandboxCapture.mouseEvents);
+    }
+  });
+
+  sandboxCapture.start(sandboxInput);
+
+  // 2. Enrollment Collector
+  const enrollInput = document.getElementById('enroll-input');
+  window.enrollCapture = new BiometricCapture({
+    onKeyCallback: (evt) => {
+      const count = window.enrollCapture.keystrokeEvents.length / 2;
+      document.getElementById('enroll-key-count').innerText = Math.floor(count);
+    }
+  });
+  window.enrollCapture.start(enrollInput);
+
+  // Initialize mouse click arena
+  initClickArena();
+
+  // 3. Auth Login Collector
+  const authPwd = document.getElementById('auth-password');
+  const authUser = document.getElementById('auth-username');
+  window.authCapture = new BiometricCapture({
+    onKeyCallback: (data) => {
+      const countEl = document.getElementById('auth-key-count');
+      const dwellEl = document.getElementById('auth-live-dwell');
+      const flightEl = document.getElementById('auth-live-flight');
+      if (countEl) countEl.innerText = window.authCapture.keystrokeEvents.filter(e => e.type === 'keydown').length;
+      if (dwellEl && data.dwellTime) dwellEl.innerText = Math.round(data.dwellTime);
+      if (flightEl && data.flightUD) flightEl.innerText = Math.round(data.flightUD);
+    }
+  });
+  window.authCapture.start(authPwd);
+
+  // Automatically purge captured events if the user clears the password field
+  if (authPwd) {
+    authPwd.addEventListener('input', () => {
+      if (authPwd.value.length === 0) {
+        window.authCapture.reset();
+        const countEl = document.getElementById('auth-key-count');
+        const dwellEl = document.getElementById('auth-live-dwell');
+        const flightEl = document.getElementById('auth-live-flight');
+        if (countEl) countEl.innerText = '0';
+        if (dwellEl) dwellEl.innerText = '--';
+        if (flightEl) flightEl.innerText = '--';
+      }
+    });
+  }
+
+  // 4. Continuous Monitor Collector
+  const monitorInput = document.getElementById('monitor-text-area');
+  window.monitorCapture = new BiometricCapture();
+  window.monitorCapture.start(monitorInput);
+}
+
+function addKeyPill(container, key, dwell) {
+  if (!container) return;
+  const pill = document.createElement('div');
+  pill.className = 'key-pill';
+  pill.style.width = Math.min(80, Math.max(34, dwell * 0.4)) + 'px';
+  pill.innerHTML = `<span>${key === ' ' ? '␣' : key}</span><span class="dwell">${dwell}ms</span>`;
+  container.appendChild(pill);
+  container.scrollLeft = container.scrollWidth;
+
+  // Keep max 25 pills visible
+  if (container.children.length > 25) {
+    container.removeChild(container.firstChild);
+  }
+}
+
+function updateCadenceHUD() {
+  if (currentDwellTimes.length > 0) {
+    const avgDwell = currentDwellTimes.reduce((a, b) => a + b, 0) / currentDwellTimes.length;
+    document.getElementById('hud-avg-dwell').innerText = Math.round(avgDwell);
+  }
+  if (currentFlightTimes.length > 0) {
+    const avgFlight = currentFlightTimes.reduce((a, b) => a + b, 0) / currentFlightTimes.length;
+    document.getElementById('hud-avg-flight').innerText = Math.round(avgFlight);
+  }
+}
+
+function resetSandbox() {
+  document.getElementById('sandbox-input').value = '';
+  document.getElementById('sandbox-visualizer').innerHTML = '';
+  currentDwellTimes = [];
+  currentFlightTimes = [];
+  document.getElementById('hud-dwell').innerText = '--';
+  document.getElementById('hud-flight').innerText = '--';
+  document.getElementById('hud-avg-dwell').innerText = '--';
+  document.getElementById('hud-avg-flight').innerText = '--';
+}
+
+// Click arena: 5 randomly placed dots the user must click (measures mouse trajectory & click dwell)
+function initClickArena() {
+  const arena = document.getElementById('enroll-click-arena');
+  if (!arena) return;
+  arena.innerHTML = '';
+  window.enrollClickCount = 0;
+  document.getElementById('enroll-click-count').innerText = '0';
+
+  const positions = [
+    { left: '10%', top: '20%' }, { left: '30%', top: '65%' },
+    { left: '52%', top: '25%' }, { left: '72%', top: '60%' },
+    { left: '88%', top: '20%' }
+  ];
+
+  positions.forEach((pos, i) => {
+    const dot = document.createElement('div');
+    dot.id = `click-target-${i}`;
+    dot.style.cssText = `
+      position: absolute; left: ${pos.left}; top: ${pos.top};
+      width: 22px; height: 22px; border-radius: 50%;
+      background: rgba(56,189,248,0.25);
+      border: 2px solid var(--accent-cyan);
+      cursor: crosshair; display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; color: var(--accent-cyan); font-weight: 700;
+      transition: all 0.2s; transform: translate(-50%, -50%);
+      animation: pulseDot 2s infinite;
+    `;
+    dot.innerText = i + 1;
+    dot.addEventListener('mousedown', () => {
+      const ts = performance.now();
+      dot._downTs = ts;
+      window.enrollCapture.mouseEvents.push({ type: 'mousedown', x: parseInt(pos.left), y: parseInt(pos.top), timestamp: ts, button: 0 });
+    });
+    dot.addEventListener('mouseup', () => {
+      const ts = performance.now();
+      window.enrollCapture.mouseEvents.push({ type: 'mouseup', x: parseInt(pos.left), y: parseInt(pos.top), timestamp: ts, button: 0 });
+      // Mark as clicked
+      dot.style.background = 'rgba(16,185,129,0.4)';
+      dot.style.borderColor = '#10b981';
+      dot.style.color = '#10b981';
+      dot.style.animation = 'none';
+      dot.innerText = '✓';
+      window.enrollClickCount = (window.enrollClickCount || 0) + 1;
+      document.getElementById('enroll-click-count').innerText = window.enrollClickCount;
+    });
+    arena.appendChild(dot);
+  });
+
+  // Inject pulse animation if not present
+  if (!document.getElementById('pulse-dot-style')) {
+    const st = document.createElement('style');
+    st.id = 'pulse-dot-style';
+    st.textContent = `@keyframes pulseDot {
+      0% { box-shadow: 0 0 0 0 rgba(56,189,248,0.5); }
+      70% { box-shadow: 0 0 0 8px rgba(56,189,248,0); }
+      100% { box-shadow: 0 0 0 0 rgba(56,189,248,0); }
+    }`;
+    document.head.appendChild(st);
+  }
+}
+
+// API Calls
+async function loadSystemStatus() {
+  try {
+    const res = await fetch(`${API_BASE}/api/status`);
+    const data = await res.json();
+    document.getElementById('status-model-type').innerText = data.model_type || 'XGBoost';
+    document.getElementById('status-accuracy').innerText = data.model_accuracy ? `${(data.model_accuracy * 100).toFixed(1)}%` : '--';
+    document.getElementById('status-users-count').innerText = data.total_registered_users;
+    document.getElementById('status-enrolled-count').innerText = data.enrolled_users;
+  } catch (err) {
+    console.error('Failed to load status:', err);
+  }
+}
+
+async function loadModelMetrics() {
+  try {
+    const res = await fetch(`${API_BASE}/api/model/metrics`);
+    const metrics = await res.json();
+    if (!metrics || !metrics.accuracy) return;
+
+    document.getElementById('metric-acc').innerText = `${(metrics.accuracy * 100).toFixed(1)}%`;
+    document.getElementById('metric-prec').innerText = `${(metrics.precision * 100).toFixed(1)}%`;
+    document.getElementById('metric-rec').innerText = `${(metrics.recall * 100).toFixed(1)}%`;
+    document.getElementById('metric-f1').innerText = `${(metrics.f1_score * 100).toFixed(1)}%`;
+    document.getElementById('metric-classes').innerText = metrics.num_classes || 0;
+    const totalSamplesEl = document.getElementById('metric-total-samples');
+    if (totalSamplesEl) totalSamplesEl.innerText = metrics.total_samples || (metrics.train_samples + metrics.test_samples) || '--';
+    const lastTrainedEl = document.getElementById('metric-last-trained');
+    if (lastTrainedEl) lastTrainedEl.innerText = metrics.last_trained_at || 'Just now';
+
+    const fiContainer = document.getElementById('feature-importance-list');
+    if (fiContainer && metrics.feature_importance) {
+      BiometricVisualizer.renderFeatureImportance(fiContainer, metrics.feature_importance);
+    }
+  } catch (err) {
+    console.error('Failed to load model metrics:', err);
+  }
+}
+
+async function triggerModelRetrain() {
+  const btn = document.getElementById('btn-retrain');
+  btn.disabled = true;
+  btn.innerText = 'Training Model...';
+  try {
+    const res = await fetch(`${API_BASE}/api/model/retrain`, { method: 'POST' });
+    const data = await res.json();
+    await loadModelMetrics();
+    await loadSystemStatus();
+    alert(`XGBoost Model successfully retrained!\n• Classes: ${data.metrics?.num_classes || '--'}\n• Accuracy: ${(data.metrics?.accuracy * 100).toFixed(1)}%\n• Total Samples: ${data.metrics?.total_samples || '--'}\n• Retrained At: ${data.metrics?.last_trained_at || 'Just now'}`);
+  } catch (err) {
+    alert('Retrain failed: ' + err);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = 'Retrain XGBoost Model';
+  }
+}
+
+async function loadUsers() {
+  try {
+    const res = await fetch(`${API_BASE}/api/users`);
+    const allUsers = await res.json();
+    // Filter out default demo profiles (alice_admin, bob_engineer)
+    const users = allUsers.filter(u => !['alice_admin', 'bob_engineer'].includes(u.username.toLowerCase()));
+
+    const container = document.getElementById('enrolled-users-list');
+    if (!container) return;
+    container.innerHTML = '';
+
+    if (users.length === 0) {
+      container.innerHTML = '<p style="color: #64748b; font-size: 0.85rem;">No registered user profiles yet. Register a user in Step 1 below.</p>';
+      return;
+    }
+
+    users.forEach(u => {
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.style.padding = '1rem';
+      div.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <div style="font-weight: 600; font-size: 0.95rem;">${u.username}</div>
+            <div style="font-size: 0.75rem; color: #94a3b8;">${u.full_name || 'Enrolled Subject'}</div>
+          </div>
+          <span class="badge ${u.is_enrolled ? 'badge-live' : ''}" style="${u.is_enrolled ? '' : 'color: #f59e0b; border-color: #f59e0b;'}">
+            ${u.is_enrolled ? 'PROFILE ENROLLED' : `ENROLLING (${u.enrollment_count}/3)`}
+          </span>
+        </div>
+      `;
+      container.appendChild(div);
+    });
+
+    // Populate username select dropdowns with real accounts only
+    const selects = [document.getElementById('enroll-username-select'), document.getElementById('auth-username'), document.getElementById('monitor-username-select')];
+    selects.forEach(sel => {
+      if (!sel) return;
+      const cur = sel.value;
+      sel.innerHTML = '';
+      users.forEach(u => {
+        const opt = document.createElement('option');
+        opt.value = u.username;
+        opt.innerText = `${u.username} (${u.full_name || 'User'})`;
+        sel.appendChild(opt);
+      });
+      if (cur && users.some(u => u.username === cur)) {
+        sel.value = cur;
+      }
+    });
+  } catch (err) {
+    console.error('Failed to load users:', err);
+  }
+}
+
+async function handleRegister(e) {
+  e.preventDefault();
+  const username = document.getElementById('reg-username').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const fullname = document.getElementById('reg-fullname').value;
+
+  try {
+    const res = await fetch(`${API_BASE}/api/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password, full_name: fullname })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      alert(`User '${username}' registered! Proceed to enrollment.`);
+      loadUsers();
+      loadSystemStatus();
+    } else {
+      alert(data.detail || 'Registration failed');
+    }
+  } catch (err) {
+    alert('Network error: ' + err);
+  }
+}
+
+async function submitEnrollmentSample() {
+  const username = document.getElementById('enroll-username-select').value;
+  const payload = window.enrollCapture.getPayload();
+
+  if (payload.keystroke_events.length < 10) {
+    alert('Please type the full pangram phrase to capture sufficient cadence data.');
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/api/enroll`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username,
+        keystroke_events: payload.keystroke_events,
+        mouse_events: payload.mouse_events
+      })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      // Populate live metrics panel
+      showEnrollmentMetrics(data);
+
+      document.getElementById('enroll-input').value = '';
+      window.enrollCapture.reset();
+      document.getElementById('enroll-key-count').innerText = '0';
+      // Reinitialize click arena for next sample
+      initClickArena();
+      loadUsers();
+      loadSystemStatus();
+    } else {
+      alert(data.detail || 'Enrollment failed');
+    }
+  } catch (err) {
+    alert('Enrollment error: ' + err);
+  }
+}
+
+function showEnrollmentMetrics(data) {
+  const panel = document.getElementById('enroll-metrics-panel');
+  if (!panel) return;
+
+  const f = data.features_extracted || {};
+  const sc = data.sample_counts || {};
+
+  const set = (id, val, decimals = 1) => {
+    const el = document.getElementById(id);
+    if (el) el.innerText = val !== undefined && val !== null ? (typeof val === 'number' ? val.toFixed(decimals) : val) : '--';
+  };
+
+  set('em-dwell-mean', f.dwell_mean);
+  set('em-dwell-std', f.dwell_std);
+  set('em-dwell-med', f.dwell_median);
+  set('em-flight-ud', f.flight_ud_mean);
+  set('em-flight-dd', f.flight_dd_mean);
+  set('em-speed', f.typing_speed_cps, 2);
+  set('em-pause', f.pause_frequency !== undefined ? (f.pause_frequency * 100).toFixed(1) : '--', 0);
+  set('em-backspace', f.backspace_ratio !== undefined ? (f.backspace_ratio * 100).toFixed(1) : '--', 0);
+  set('em-keys', sc.keystrokes, 0);
+  set('em-mouse-vel', f.mouse_mean_velocity);
+  set('em-curve', f.mouse_curvature_ratio !== undefined ? f.mouse_curvature_ratio.toFixed(3) : '--', 0);
+  set('em-click-dwell', f.mouse_click_dwell_mean);
+  set('em-sample-count', data.enrollment_count, 0);
+
+  // Show panel with animation
+  panel.style.display = 'block';
+  panel.style.animation = 'none';
+  panel.offsetHeight; // reflow
+  panel.style.animation = 'fadeIn 0.4s ease-out';
+}
+
+async function handleLoginAuth(e) {
+  e.preventDefault();
+  const username = document.getElementById('auth-username').value;
+  const password = document.getElementById('auth-password').value;
+  const payload = window.authCapture.getPayload();
+
+  const decisionBox = document.getElementById('auth-decision-result');
+
+  if (!payload.keystroke_events || payload.keystroke_events.length === 0) {
+    decisionBox.innerHTML = `
+      <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid #f59e0b; padding: 1rem; border-radius: 8px; color: #fbbf24; font-size: 0.85rem;">
+        ⚠️ <strong>No biometric keystrokes recorded:</strong> Please click into the password field and type your password manually (or click one of the simulation shortcuts below) so your typing cadence can be verified.
+      </div>
+    `;
+    return;
+  }
+
+  decisionBox.innerHTML = '<div style="color: var(--accent-cyan); font-size: 0.9rem; padding: 1rem 0;">Evaluating Dual-Tier Biometric AI (XGBoost + Anomaly Detector)...</div>';
+
+  try {
+    const res = await fetch(`${API_BASE}/api/authenticate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username,
+        password,
+        keystroke_events: payload.keystroke_events,
+        mouse_events: payload.mouse_events
+      })
+    });
+    const result = await res.json();
+    renderAuthDecision(decisionBox, result);
+    loadAuditLogs();
+  } catch (err) {
+    decisionBox.innerHTML = `<div style="color: #f43f5e;">Authentication error: ${err}</div>`;
+  }
+}
+
+function resetAuthForm() {
+  const pwdInput = document.getElementById('auth-password');
+  if (pwdInput) {
+    pwdInput.value = '';
+    pwdInput.focus();
+  }
+  if (window.authCapture) {
+    window.authCapture.reset();
+  }
+  const countEl = document.getElementById('auth-key-count');
+  const dwellEl = document.getElementById('auth-live-dwell');
+  const flightEl = document.getElementById('auth-live-flight');
+  if (countEl) countEl.innerText = '0';
+  if (dwellEl) dwellEl.innerText = '--';
+  if (flightEl) flightEl.innerText = '--';
+
+  const decisionBox = document.getElementById('auth-decision-result');
+  if (decisionBox) {
+    decisionBox.innerHTML = `
+      <p style="color: #64748b; font-size: 0.85rem; padding: 2rem 0; text-align: center;">
+        Awaiting authentication attempt... Type credentials on the left or select a simulation shortcut to evaluate.
+      </p>
+    `;
+  }
+}
+
+function renderAuthDecision(container, res) {
+  let styleClass = 'decision-granted';
+  let badgeColor = '#10b981';
+  let title = 'ACCESS GRANTED';
+  let icon = '✓';
+
+  if (res.decision === 'STEP_UP_2FA') {
+    styleClass = 'decision-stepup';
+    badgeColor = '#f59e0b';
+    title = 'STEP-UP 2FA REQUIRED';
+    icon = '⚠';
+  } else if (res.decision === 'DENIED') {
+    styleClass = 'decision-denied';
+    badgeColor = '#f43f5e';
+    title = 'ACCESS DENIED';
+    icon = '✕';
+  }
+
+  container.innerHTML = `
+    <div class="decision-card ${styleClass}">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+        <div>
+          <span style="font-size: 1.25rem; font-weight: 700; color: ${badgeColor}; display: flex; align-items: center; gap: 8px;">
+            ${icon} ${title}
+          </span>
+          <p style="font-size: 0.85rem; color: #cbd5e1; margin-top: 4px;">${res.decision_message || res.reason || ''}</p>
+          ${(res.decision_message || res.reason || '').toLowerCase().includes('not enrolled') ? `
+            <button class="btn btn-secondary" onclick="switchTab('tab-enroll')" style="margin-top: 8px; padding: 5px 12px; font-size: 0.78rem; color: #fbbf24; border-color: rgba(245,158,11,0.4);">
+              Go to Profile Enrollment (Step 2) →
+            </button>
+          ` : ''}
+        </div>
+        <div style="text-align: right;">
+          <div style="font-size: 1.5rem; font-weight: 700; font-family: var(--font-mono); color: ${badgeColor};">
+            ${res.trust_score !== undefined ? res.trust_score + '%' : '--'}
+          </div>
+          <div style="font-size: 0.7rem; color: #94a3b8; text-transform: uppercase;">Biometric Trust Score</div>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top: 16px;">
+        <div class="metric-box">
+          <div class="metric-label">Anomaly Score</div>
+          <div class="metric-val" style="color: ${badgeColor}; font-size: 1.15rem;">${res.anomaly_score !== undefined ? res.anomaly_score : '--'}</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Risk Level</div>
+          <div class="metric-val" style="color: ${badgeColor}; font-size: 0.95rem; font-weight: 700; white-space: nowrap;">${res.risk_level || 'UNKNOWN'}</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">XGBoost Match</div>
+          <div class="metric-val" style="font-size: 0.95rem; color: ${res.xgb_verification?.is_identity_match ? '#34d399' : '#f59e0b'}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+            ${res.xgb_verification?.is_identity_match 
+              ? `MATCHED (${((res.xgb_verification?.claimed_user_probability || res.xgb_verification?.confidence || 0.9) * 100).toFixed(0)}%)` 
+              : (res.xgb_verification?.predicted_user ? `MISMATCH (${res.xgb_verification.predicted_user})` : 'N/A')}
+          </div>
+        </div>
+      </div>
+
+      ${res.top_deviations && res.top_deviations.length > 0 ? `
+        <div style="margin-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 12px;">
+          <div style="font-size: 0.78rem; font-weight: 600; color: #94a3b8; margin-bottom: 8px;">TOP BIOMETRIC DEVIATIONS (EXPLAINABLE AI)</div>
+          <div id="auth-deviations-list"></div>
+        </div>
+      ` : ''}
+
+      <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: flex-end;">
+        <button class="btn btn-secondary" onclick="resetAuthForm()" style="padding: 6px 14px; font-size: 0.8rem; display: flex; align-items: center; gap: 6px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          Try Again / Retry
+        </button>
+      </div>
+    </div>
+  `;
+
+  if (res.top_deviations) {
+    BiometricVisualizer.renderDeviations(document.getElementById('auth-deviations-list'), res.top_deviations);
+  }
+}
+
+// Continuous Monitor Check
+async function checkContinuousSession() {
+  const username = document.getElementById('monitor-username-select').value;
+  const payload = window.monitorCapture.getPayload();
+  const monitorStatusBox = document.getElementById('monitor-status-box');
+
+  if (payload.keystroke_events.length < 5) {
+    alert('Please type a sentence or move your mouse in the secure session field to evaluate.');
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/api/continuous_monitor`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username,
+        keystroke_events: payload.keystroke_events,
+        mouse_events: payload.mouse_events
+      })
+    });
+    const result = await res.json();
+    renderContinuousResult(monitorStatusBox, result);
+    loadAuditLogs();
+    window.monitorCapture.reset();
+  } catch (err) {
+    alert('Monitor error: ' + err);
+  }
+}
+
+function renderContinuousResult(container, res) {
+  let badgeColor = '#10b981';
+  if (res.decision === 'STEP_UP_2FA') badgeColor = '#f59e0b';
+  else if (res.decision === 'DENIED') badgeColor = '#f43f5e';
+
+  container.innerHTML = `
+    <div style="padding: 1rem; border-radius: var(--radius-md); background: rgba(0,0,0,0.4); border: 1px solid ${badgeColor};">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-weight: 700; color: ${badgeColor}; font-size: 1.1rem;">
+          SESSION STATUS: ${res.decision}
+        </span>
+        <span class="badge" style="color: ${badgeColor}; border-color: ${badgeColor};">
+          TRUST ${res.trust_score}%
+        </span>
+      </div>
+      <p style="font-size: 0.85rem; color: #cbd5e1; margin-top: 6px;">${res.decision_message || ''}</p>
+      <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px; font-family: var(--font-mono);">
+        Anomaly Score: ${res.anomaly_score} | Risk: ${res.risk_level}
+      </div>
+    </div>
+  `;
+}
+
+// Seed Demo Profiles
+async function seedDemo() {
+  const btn = document.getElementById('btn-seed-demo');
+  btn.disabled = true;
+  btn.innerText = 'Seeding Profiles...';
+  try {
+    const res = await fetch(`${API_BASE}/api/seed_demo`, { method: 'POST' });
+    const data = await res.json();
+    alert('Enrolled 2 Demo Profiles:\n1. alice_admin (Fast typist, 82ms dwell)\n2. bob_engineer (Methodical typist, 155ms dwell)\nPassword for alice_admin: password123\nPassword for bob_engineer: securepass456');
+    await loadUsers();
+    await loadSystemStatus();
+  } catch (err) {
+    alert('Failed to seed: ' + err);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = 'Seed Demo Profiles';
+  }
+}
+
+// Simulate Typing Personas
+function simulateTyping(persona) {
+  const userSelect = document.getElementById('auth-username');
+  const targetUser = userSelect && userSelect.value ? userSelect.value : 'selected user';
+
+  const pwdInput = document.getElementById('auth-password');
+  pwdInput.value = 'password123';
+  window.authCapture.reset();
+
+  const phrase = 'password123';
+  let t = performance.now();
+  let dwellMean = 82;
+  let flightMean = 95;
+
+  if (persona === 'impostor') {
+    dwellMean = 275; // Sluggish, hesitant hunt-and-peck typist
+    flightMean = 410;
+  } else if (persona === 'bot') {
+    dwellMean = 2; // Superhuman programmatic replay attack
+    flightMean = 3;
+  }
+
+  for (let ch of phrase) {
+    const press = t;
+    const dwell = Math.max(1, dwellMean + (persona === 'bot' ? 0 : (Math.random() * 14 - 7)));
+    const release = press + dwell;
+    window.authCapture.keystrokeEvents.push({ type: 'keydown', key: ch, code: `Key${ch.toUpperCase()}`, timestamp: press });
+    window.authCapture.keystrokeEvents.push({ type: 'keyup', key: ch, code: `Key${ch.toUpperCase()}`, timestamp: release });
+    const flight = Math.max(1, flightMean + (persona === 'bot' ? 0 : (Math.random() * 18 - 9)));
+    t = release + flight;
+  }
+
+  // Update live feedback ribbon
+  const countEl = document.getElementById('auth-key-count');
+  const dwellEl = document.getElementById('auth-live-dwell');
+  const flightEl = document.getElementById('auth-live-flight');
+  if (countEl) countEl.innerText = phrase.length;
+  if (dwellEl) dwellEl.innerText = Math.round(dwellMean);
+  if (flightEl) flightEl.innerText = Math.round(flightMean);
+
+  const desc = (persona === 'alice' || persona === 'fast')
+    ? 'Fast Typist (~82ms Dwell, 95ms Flight)' 
+    : persona === 'impostor' 
+      ? 'Slow Impostor (~275ms Dwell, 410ms Flight)' 
+      : 'Automated Bot Attack (~2ms Dwell, 3ms Flight)';
+
+  const decisionBox = document.getElementById('auth-decision-result');
+  if (decisionBox) {
+    decisionBox.innerHTML = `
+      <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); padding: 1rem; border-radius: 8px; font-size: 0.85rem; color: #cbd5e1;">
+        Loaded <strong>${desc}</strong> cadence for <code>${targetUser}</code>.<br/>
+        Click <strong style="color: #38bdf8;">"Authenticate User"</strong> above to evaluate!
+      </div>
+    `;
+  }
+}
+
+async function loadAuditLogs() {
+  try {
+    const res = await fetch(`${API_BASE}/api/logs`);
+    const logs = await res.json();
+    const tbody = document.getElementById('audit-logs-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    if (logs.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #64748b; padding: 1.5rem;">No authentication logs recorded yet.</td></tr>';
+      return;
+    }
+
+    logs.forEach(l => {
+      let badgeClass = 'badge-live';
+      if (l.decision === 'STEP_UP_2FA') badgeClass = 'badge-stepup';
+      else if (l.decision === 'DENIED') badgeClass = 'badge-denied';
+
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid rgba(255,255,255,0.04)';
+      tr.innerHTML = `
+        <td style="padding: 10px; font-family: var(--font-mono); font-size: 0.75rem; color: #64748b;">${l.id}</td>
+        <td style="padding: 10px; font-weight: 600;">${l.username}</td>
+        <td style="padding: 10px; font-size: 0.8rem; color: #94a3b8;">${l.event_type}</td>
+        <td style="padding: 10px;">
+          <span class="badge" style="
+            background: ${l.decision === 'GRANTED' ? 'rgba(16,185,129,0.15)' : l.decision === 'STEP_UP_2FA' ? 'rgba(245,158,11,0.15)' : 'rgba(244,63,94,0.15)'};
+            color: ${l.decision === 'GRANTED' ? '#34d399' : l.decision === 'STEP_UP_2FA' ? '#fbbf24' : '#f87171'};
+            border-color: currentColor;
+          ">${l.decision}</span>
+        </td>
+        <td style="padding: 10px; font-family: var(--font-mono);">${l.confidence_score ? l.confidence_score + '%' : '--'}</td>
+        <td style="padding: 10px; font-family: var(--font-mono);">${l.anomaly_score !== null ? l.anomaly_score : '--'}</td>
+        <td style="padding: 10px; font-size: 0.75rem; color: #64748b;">${new Date(l.timestamp).toLocaleTimeString()}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    console.error('Failed to load logs:', err);
+  }
+}
