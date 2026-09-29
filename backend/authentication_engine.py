@@ -276,6 +276,73 @@ class AuthenticationEngine:
         conn.commit()
         conn.close()
 
+        # Compute biometric profile comparison (Original Baseline vs Current Attempt)
+        comparison = {"has_baseline": False}
+        if baseline_profile and "means" in baseline_profile:
+            base_means = baseline_profile["means"]
+            base_stds = baseline_profile.get("stds", [20.0] * len(base_means))
+
+            feature_meta = {
+                "dwell_mean": {"label": "Key Hold Time (Dwell Mean)", "unit": "ms", "short": "Key Hold"},
+                "dwell_std": {"label": "Hold Variability (Dwell Std)", "unit": "ms", "short": "Hold Std"},
+                "dwell_median": {"label": "Median Hold Duration", "unit": "ms", "short": "Hold Med"},
+                "dwell_min": {"label": "Minimum Hold Time", "unit": "ms", "short": "Hold Min"},
+                "dwell_max": {"label": "Maximum Hold Time", "unit": "ms", "short": "Hold Max"},
+                "flight_ud_mean": {"label": "Flight Time (UD Transition)", "unit": "ms", "short": "Flight UD"},
+                "flight_ud_std": {"label": "Flight Variability (UD Std)", "unit": "ms", "short": "Flight Std"},
+                "flight_ud_median": {"label": "Median Flight (UD)", "unit": "ms", "short": "Flight Med"},
+                "flight_dd_mean": {"label": "Key-to-Key Rhythm (DD Mean)", "unit": "ms", "short": "Flight DD"},
+                "flight_dd_std": {"label": "Rhythm Variability (DD Std)", "unit": "ms", "short": "DD Std"},
+                "flight_dd_median": {"label": "Median Key-to-Key Rhythm", "unit": "ms", "short": "DD Med"},
+                "typing_speed_cps": {"label": "Typing Speed (CPS)", "unit": "cps", "short": "Typing Speed"},
+                "pause_frequency": {"label": "Hesitation Frequency (>400ms)", "unit": "%", "short": "Pause Rate"},
+                "backspace_ratio": {"label": "Error Correction (Backspace)", "unit": "%", "short": "Backspace %"}
+            }
+
+            metrics_list = []
+            for idx, feat in enumerate(FEATURE_NAMES):
+                orig_val = float(base_means[idx])
+                curr_val = float(feature_vector[idx])
+                diff_val = curr_val - orig_val
+
+                pct_diff = (diff_val / abs(orig_val) * 100.0) if abs(orig_val) > 1e-4 else 0.0
+
+                std = max(float(base_stds[idx]), 1e-3)
+                z = abs(diff_val) / std
+                overlap = max(0.0, min(100.0, (1.0 - min(z / 3.0, 1.0)) * 100.0))
+
+                meta = feature_meta.get(feat, {"label": feat, "unit": "", "short": feat})
+                is_pct = feat in ["pause_frequency", "backspace_ratio"]
+                display_orig = round(orig_val * 100.0, 1) if is_pct else round(orig_val, 1)
+                display_curr = round(curr_val * 100.0, 1) if is_pct else round(curr_val, 1)
+                display_diff = round(diff_val * 100.0, 1) if is_pct else round(diff_val, 1)
+
+                metrics_list.append({
+                    "feature": feat,
+                    "label": meta["label"],
+                    "short_label": meta["short"],
+                    "unit": meta["unit"],
+                    "original": display_orig,
+                    "current": display_curr,
+                    "diff": display_diff,
+                    "diff_pct": round(pct_diff, 1),
+                    "overlap_pct": round(overlap, 1),
+                    "z_score": round(float(z), 2)
+                })
+
+            radar_features = ["dwell_mean", "flight_ud_mean", "flight_dd_mean", "typing_speed_cps", "dwell_std", "flight_ud_std"]
+            radar_points = [m for m in metrics_list if m["feature"] in radar_features]
+
+            avg_overlap = round(float(np.mean([m["overlap_pct"] for m in metrics_list])), 1)
+
+            comparison = {
+                "has_baseline": True,
+                "overall_overlap_pct": trust_score,
+                "avg_feature_overlap": avg_overlap,
+                "metrics": metrics_list,
+                "radar_points": radar_points
+            }
+
         return {
             "decision": decision,
             "username": username,
@@ -286,7 +353,8 @@ class AuthenticationEngine:
             "top_deviations": anomaly_result["top_deviations"],
             "xgb_verification": xgb_result,
             "feature_metrics": extracted["feature_dict"],
-            "sample_counts": extracted["sample_counts"]
+            "sample_counts": extracted["sample_counts"],
+            "comparison": comparison
         }
 
     def continuous_monitor(self, username: str, raw_keystrokes: List[Dict], raw_mouse: List[Dict]) -> Dict[str, Any]:

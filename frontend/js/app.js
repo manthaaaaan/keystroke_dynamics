@@ -724,10 +724,50 @@ function renderAuthDecision(container, res) {
         </div>
       </div>
 
-      ${res.top_deviations && res.top_deviations.length > 0 ? `
-        <div style="margin-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 12px;">
-          <div style="font-size: 0.78rem; font-weight: 600; color: #94a3b8; margin-bottom: 8px;">TOP BIOMETRIC DEVIATIONS (EXPLAINABLE AI)</div>
-          <div id="auth-deviations-list"></div>
+      ${res.comparison && res.comparison.has_baseline ? `
+        <!-- Biometric Profile Overlap Section -->
+        <div style="margin-top: 18px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 8px;">
+                <span>📊 BIOMETRIC PROFILE OVERLAP: YOU vs ORIGINAL BASELINE</span>
+              </div>
+              <div style="font-size: 0.74rem; color: #94a3b8; margin-top: 2px;">
+                Visual congruence between your current typing attempt and ${res.username}'s enrolled baseline
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="badge" style="background: ${res.comparison.overall_overlap_pct >= 75 ? 'rgba(16,185,129,0.15)' : (res.comparison.overall_overlap_pct >= 50 ? 'rgba(245,158,11,0.15)' : 'rgba(244,63,94,0.15)')}; border-color: ${badgeColor}; color: ${badgeColor}; font-size: 0.78rem; font-weight: 700;">
+                ${res.comparison.overall_overlap_pct}% Overlap Match
+              </span>
+            </div>
+          </div>
+
+          <!-- Color Legend -->
+          <div style="display: flex; gap: 16px; margin-bottom: 12px; font-size: 0.74rem; background: rgba(0,0,0,0.22); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05); flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: rgba(56, 189, 248, 0.25); border: 2px solid #38bdf8;"></span>
+              <span style="color: #cbd5e1;">Original Profile (Baseline Mean)</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: ${badgeColor}33; border: 2px solid ${badgeColor};"></span>
+              <span style="color: #cbd5e1;">Current Attempt (Your Cadence)</span>
+            </div>
+          </div>
+
+          <!-- Canvas Graph Container -->
+          <div style="background: rgba(10, 14, 23, 0.65); border: 1px solid rgba(255,255,255,0.07); border-radius: 8px; padding: 12px 8px; margin-bottom: 14px;">
+            <canvas id="auth-overlap-canvas" style="width: 100%; height: 290px; display: block;"></canvas>
+          </div>
+
+          <!-- Feature-by-Feature Difference Breakdown -->
+          <div style="margin-top: 14px;">
+            <div style="font-size: 0.78rem; font-weight: 700; color: #94a3b8; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; display: flex; justify-content: space-between;">
+              <span>Biometric Difference & Overlap Breakdown</span>
+              <span>Metric Congruence</span>
+            </div>
+            <div id="auth-comparison-metrics-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          </div>
         </div>
       ` : ''}
 
@@ -740,8 +780,15 @@ function renderAuthDecision(container, res) {
     </div>
   `;
 
-  if (res.top_deviations) {
-    BiometricVisualizer.renderDeviations(document.getElementById('auth-deviations-list'), res.top_deviations);
+  if (res.comparison && res.comparison.has_baseline) {
+    const canvas = document.getElementById('auth-overlap-canvas');
+    if (canvas) {
+      BiometricVisualizer.drawBiometricOverlapGraph(canvas, res.comparison, res.decision);
+    }
+    const metricsContainer = document.getElementById('auth-comparison-metrics-list');
+    if (metricsContainer) {
+      BiometricVisualizer.renderComparisonBreakdown(metricsContainer, res.comparison, res.decision);
+    }
   }
 }
 
