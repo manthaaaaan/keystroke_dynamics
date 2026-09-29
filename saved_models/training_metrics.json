@@ -1,121 +1,219 @@
 {
   "model_type": "XGBoost Classifier (Gradient Boosted Trees)",
-  "accuracy": 0.9554,
-  "precision": 0.9659,
-  "recall": 0.9554,
-  "f1_score": 0.9556,
-  "num_classes": 17,
+  "accuracy": 0.68,
+  "precision": 0.6906,
+  "recall": 0.68,
+  "f1_score": 0.6758,
+  "num_classes": 15,
   "classes": [
-    "Manthan_1",
-    "Manthan_2",
-    "Manthan_3",
-    "alice_admin",
-    "bob_engineer",
-    "new_test",
-    "okay",
-    "user_01",
     "user_02",
     "user_03",
     "user_04",
     "user_05",
-    "user_06",
     "user_07",
     "user_08",
-    "user_09",
-    "user_10"
+    "user_10",
+    "user_11",
+    "user_12",
+    "user_13",
+    "user_15",
+    "user_16",
+    "user_17",
+    "user_18",
+    "user_19"
   ],
   "feature_importance": [
     {
-      "feature": "flight_ud_mean",
-      "importance": 0.0975
-    },
-    {
-      "feature": "dwell_median",
-      "importance": 0.0792
-    },
-    {
-      "feature": "flight_ud_std",
-      "importance": 0.0788
-    },
-    {
-      "feature": "mouse_max_velocity",
-      "importance": 0.0759
+      "feature": "dwell_mean",
+      "importance": 0.1908
     },
     {
       "feature": "flight_ud_median",
-      "importance": 0.0713
+      "importance": 0.1018
     },
     {
-      "feature": "mouse_velocity_std",
-      "importance": 0.0712
+      "feature": "flight_ud_mean",
+      "importance": 0.099
     },
     {
-      "feature": "flight_dd_mean",
-      "importance": 0.0709
-    },
-    {
-      "feature": "mouse_curvature_ratio",
-      "importance": 0.0696
-    },
-    {
-      "feature": "mouse_mean_velocity",
-      "importance": 0.0632
-    },
-    {
-      "feature": "dwell_mean",
-      "importance": 0.0589
-    },
-    {
-      "feature": "typing_speed_cps",
-      "importance": 0.0546
-    },
-    {
-      "feature": "dwell_std",
-      "importance": 0.0435
-    },
-    {
-      "feature": "flight_dd_std",
-      "importance": 0.0409
-    },
-    {
-      "feature": "dwell_max",
-      "importance": 0.0387
+      "feature": "dwell_median",
+      "importance": 0.083
     },
     {
       "feature": "flight_dd_median",
-      "importance": 0.0386
+      "importance": 0.08
+    },
+    {
+      "feature": "typing_speed_cps",
+      "importance": 0.0661
+    },
+    {
+      "feature": "flight_ud_std",
+      "importance": 0.0651
+    },
+    {
+      "feature": "flight_dd_mean",
+      "importance": 0.0646
+    },
+    {
+      "feature": "dwell_max",
+      "importance": 0.0601
+    },
+    {
+      "feature": "dwell_std",
+      "importance": 0.0525
     },
     {
       "feature": "dwell_min",
-      "importance": 0.0359
+      "importance": 0.0497
+    },
+    {
+      "feature": "flight_dd_std",
+      "importance": 0.0489
     },
     {
       "feature": "pause_frequency",
-      "importance": 0.004
-    },
-    {
-      "feature": "mouse_click_dwell_mean",
-      "importance": 0.0039
+      "importance": 0.0383
     },
     {
       "feature": "backspace_ratio",
-      "importance": 0.0037
+      "importance": 0.0
+    },
+    {
+      "feature": "mouse_mean_velocity",
+      "importance": 0.0
+    },
+    {
+      "feature": "mouse_max_velocity",
+      "importance": 0.0
+    },
+    {
+      "feature": "mouse_velocity_std",
+      "importance": 0.0
+    },
+    {
+      "feature": "mouse_curvature_ratio",
+      "importance": 0.0
+    },
+    {
+      "feature": "mouse_click_dwell_mean",
+      "importance": 0.0
     }
   ],
   "confusion_matrix": [
     [
+      7,
+      0,
+      2,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      5,
+      0,
+      2,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      6,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
       4,
-      1,
       0,
       0,
       0,
       0,
       1,
+      1,
+      0,
+      0,
+      2,
+      2
+    ],
+    [
+      1,
+      1,
+      3,
+      0,
+      0,
+      3,
+      0,
+      1,
       0,
       0,
       0,
       0,
       0,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9,
+      0,
+      0,
+      1,
       0,
       0,
       0,
@@ -123,6 +221,12 @@
       0
     ],
     [
+      0,
+      1,
+      2,
+      0,
+      0,
+      1,
       0,
       6,
       0,
@@ -131,85 +235,18 @@
       0,
       0,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
       0
     ],
     [
       0,
-      0,
-      6,
-      0,
+      4,
       0,
       0,
       0,
       0,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      6,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      6,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      0,
-      6,
-      0,
-      0,
-      0,
-      0,
-      0,
+      1,
+      5,
       0,
       0,
       0,
@@ -224,32 +261,11 @@
       0,
       0,
       0,
-      6,
+      1,
       0,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      7,
-      0,
-      0,
-      0,
-      0,
-      0,
+      8,
+      1,
       0,
       0,
       0,
@@ -260,87 +276,9 @@
       0,
       0,
       0,
+      2,
       0,
-      0,
-      0,
-      0,
-      7,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      6,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      7,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      6,
-      0,
-      0,
-      0,
-      0,
-      1
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
+      1,
       0,
       0,
       0,
@@ -362,12 +300,10 @@
       0,
       0,
       0,
+      7,
       0,
       0,
-      6,
-      0,
-      0,
-      1
+      3
     ],
     [
       0,
@@ -382,18 +318,14 @@
       0,
       0,
       0,
-      0,
-      0,
-      7,
+      10,
       0,
       0
     ],
     [
+      2,
       0,
-      0,
-      0,
-      0,
-      0,
+      1,
       0,
       0,
       0,
@@ -422,13 +354,11 @@
       0,
       0,
       0,
-      0,
-      0,
-      7
+      10
     ]
   ],
-  "train_samples": 448,
-  "test_samples": 112,
-  "total_samples": 560,
-  "last_trained_at": "2026-09-29 18:07:04"
+  "train_samples": 600,
+  "test_samples": 150,
+  "total_samples": 750,
+  "last_trained_at": "2026-09-29 18:48:42"
 }
