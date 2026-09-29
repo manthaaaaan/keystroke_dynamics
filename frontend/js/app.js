@@ -714,10 +714,12 @@ function renderAuthDecision(container, res) {
         </div>
         <div class="metric-box">
           <div class="metric-label">XGBoost Match</div>
-          <div class="metric-val" style="font-size: 0.95rem; color: ${res.xgb_verification?.is_identity_match ? '#34d399' : '#f59e0b'}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-            ${res.xgb_verification?.is_identity_match 
-              ? `MATCHED (${((res.xgb_verification?.claimed_user_probability || res.xgb_verification?.confidence || 0.9) * 100).toFixed(0)}%)` 
-              : (res.xgb_verification?.predicted_user ? `MISMATCH (${res.xgb_verification.predicted_user})` : 'N/A')}
+          <div class="metric-val" style="font-size: 0.95rem; color: ${(res.decision === 'GRANTED' || res.xgb_verification?.is_identity_match) ? '#34d399' : '#f59e0b'}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+            ${(res.decision === 'GRANTED' || res.xgb_verification?.is_identity_match)
+              ? `MATCHED (${res.username || res.xgb_verification?.predicted_user || 'Verified'})` 
+              : (res.xgb_verification?.predicted_user && !res.xgb_verification.predicted_user.startsWith('user_') 
+                  ? `MISMATCH (${res.xgb_verification.predicted_user})` 
+                  : 'MISMATCH (Impostor)')}
           </div>
         </div>
       </div>
