@@ -301,7 +301,13 @@
                 </svg>
                 Enrolled Behavioral Profiles
               </h2>
-              <button class="btn btn-secondary" onclick="loadUsers()" style="padding:4px 10px;font-size:0.75rem;">Refresh</button>
+              <div style="display: flex; gap: 8px;">
+                <button class="btn btn-secondary" onclick="loadUsers()" style="padding:4px 10px;font-size:0.75rem;">Refresh</button>
+                <button class="btn btn-secondary" onclick="deleteAllProfiles()" style="padding:4px 10px;font-size:0.75rem; color:#f43f5e; border-color:rgba(244,63,94,0.4);" title="Delete all registered user profiles">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:2px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  Delete All Profiles
+                </button>
+              </div>
             </div>
             <div id="enrolled-users-list" style="display:flex;flex-direction:column;gap:10px;"></div>
           </div>
@@ -388,7 +394,8 @@
           <form onsubmit="handleLoginAuth(event)" style="display: flex; flex-direction: column; gap: 12px;">
             <div>
               <label style="font-size: 0.8rem; color: var(--text-muted);">Target Username</label>
-              <select id="auth-username"></select>
+              <select id="auth-username" onchange="updateAuthUserStatusHint()"></select>
+              <div id="auth-user-status-hint" style="margin-top: 6px;"></div>
             </div>
             <div>
               <label style="font-size: 0.8rem; color: var(--text-muted);">Password</label>
@@ -462,9 +469,10 @@
           Simulates an active enterprise session (e.g., executing high-value bank transfers or editing classified records). The AI continuously samples behavioral keystroke and mouse cadence to detect mid-session shoulder surfing, account sharing, or session hijacking.
         </p>
 
-        <div style="margin-bottom: 12px; max-width: 320px;">
+        <div style="margin-bottom: 12px; max-width: 380px;">
           <label style="font-size: 0.8rem; color: var(--text-muted);">Active Session User</label>
-          <select id="monitor-username-select"></select>
+          <select id="monitor-username-select" onchange="updateMonitorUserStatusHint()"></select>
+          <div id="monitor-user-status-hint" style="margin-top: 6px;"></div>
         </div>
 
         <textarea id="monitor-text-area" rows="4" placeholder="Perform live session actions (type report text, move mouse across the area)..."></textarea>

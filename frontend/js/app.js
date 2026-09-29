@@ -4,6 +4,7 @@ const API_BASE = '';
 let activeCapture = null;
 let currentDwellTimes = [];
 let currentFlightTimes = [];
+let cachedUsers = [];
 
 // Initialize on DOM load
 document.addEventListener('DOMContentLoaded', () => {
@@ -16,18 +17,40 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Tab Switcher
+function switchTab(targetId) {
+  const tabs = document.querySelectorAll('.nav-tab');
+  tabs.forEach(t => {
+    if (t.getAttribute('data-target') === targetId) {
+      t.classList.add('active');
+    } else {
+      t.classList.remove('active');
+    }
+  });
+  document.querySelectorAll('.tab-content').forEach(tc => {
+    if (tc.id === targetId) {
+      tc.classList.add('active');
+    } else {
+      tc.classList.remove('active');
+    }
+  });
+
+  // Always sync latest state across tabs
+  loadUsers();
+  loadSystemStatus();
+  if (targetId === 'tab-model') {
+    loadModelMetrics();
+  } else if (targetId === 'tab-logs') {
+    loadAuditLogs();
+  }
+}
+
 function initTabs() {
   const tabs = document.querySelectorAll('.nav-tab');
   tabs.forEach(tab => {
     tab.addEventListener('click', (e) => {
       e.preventDefault();
-      tabs.forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
-
-      tab.classList.add('active');
       const targetId = tab.getAttribute('data-target');
-      const targetEl = document.getElementById(targetId);
-      if (targetEl) targetEl.classList.add('active');
+      switchTab(targetId);
     });
   });
 }
@@ -264,58 +287,192 @@ async function triggerModelRetrain() {
   }
 }
 
-async function loadUsers() {
+async function loadUsers(preferredUsername = null) {
   try {
-    const res = await fetch(`${API_BASE}/api/users`);
+    const res = await fetch(`${API_BASE}/api/users?include_demo=true`);
     const allUsers = await res.json();
-    // Filter out default demo profiles (alice_admin, bob_engineer)
-    const users = allUsers.filter(u => !['alice_admin', 'bob_engineer'].includes(u.username.toLowerCase()));
+    cachedUsers = allUsers || [];
 
     const container = document.getElementById('enrolled-users-list');
-    if (!container) return;
-    container.innerHTML = '';
+    if (container) {
+      container.innerHTML = '';
 
-    if (users.length === 0) {
-      container.innerHTML = '<p style="color: #64748b; font-size: 0.85rem;">No registered user profiles yet. Register a user in Step 1 below.</p>';
-      return;
+      if (cachedUsers.length === 0) {
+        container.innerHTML = `
+          <div style="color: #64748b; font-size: 0.85rem; padding: 1.5rem; text-align: center; border: 1px dashed rgba(255,255,255,0.1); border-radius: 8px;">
+            No user profiles registered yet.<br>
+            <span style="font-size: 0.78rem; color: #94a3b8;">Create a user in <strong>Step 1</strong> or click <strong>Seed Demo Profiles</strong> above.</span>
+          </div>`;
+      } else {
+        cachedUsers.forEach(u => {
+          const div = document.createElement('div');
+          div.className = 'card';
+          div.style.padding = '0.9rem';
+          div.style.marginBottom = '8px';
+          const isDemo = ['alice_admin', 'bob_engineer'].includes(u.username.toLowerCase());
+          div.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+              <div style="flex: 1; min-width: 0;">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <span style="font-weight: 600; font-size: 0.95rem; color: #f8fafc;">${u.username}</span>
+                  ${isDemo ? '<span class="badge" style="font-size: 0.65rem; padding: 1px 5px; background: rgba(56,189,248,0.15); color: #38bdf8; border-color: rgba(56,189,248,0.3);">DEMO</span>' : ''}
+                </div>
+                <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 2px;">${u.full_name || 'Enrolled Subject'}</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="badge ${u.is_enrolled ? 'badge-live' : ''}" style="${u.is_enrolled ? '' : 'color: #f59e0b; border-color: #f59e0b;'}">
+                  ${u.is_enrolled ? '✓ ENROLLED' : `PENDING (${u.enrollment_count}/3)`}
+                </span>
+                <button class="btn btn-secondary" onclick="deleteUserProfile('${u.username}')" title="Delete Profile '${u.username}'" style="padding: 4px 8px; font-size: 0.75rem; color: #f43f5e; border-color: rgba(244,63,94,0.35); display: flex; align-items: center; gap: 4px;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  Delete
+                </button>
+              </div>
+            </div>
+          `;
+          container.appendChild(div);
+        });
+      }
     }
 
-    users.forEach(u => {
-      const div = document.createElement('div');
-      div.className = 'card';
-      div.style.padding = '1rem';
-      div.innerHTML = `
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <div>
-            <div style="font-weight: 600; font-size: 0.95rem;">${u.username}</div>
-            <div style="font-size: 0.75rem; color: #94a3b8;">${u.full_name || 'Enrolled Subject'}</div>
-          </div>
-          <span class="badge ${u.is_enrolled ? 'badge-live' : ''}" style="${u.is_enrolled ? '' : 'color: #f59e0b; border-color: #f59e0b;'}">
-            ${u.is_enrolled ? 'PROFILE ENROLLED' : `ENROLLING (${u.enrollment_count}/3)`}
-          </span>
-        </div>
-      `;
-      container.appendChild(div);
-    });
+    // Populate all username dropdown selects (Step 2 Enrollment, Phase 4 Login, Phase 4 Continuous Guard)
+    const selects = [
+      document.getElementById('enroll-username-select'),
+      document.getElementById('auth-username'),
+      document.getElementById('monitor-username-select')
+    ];
 
-    // Populate username select dropdowns with real accounts only
-    const selects = [document.getElementById('enroll-username-select'), document.getElementById('auth-username'), document.getElementById('monitor-username-select')];
     selects.forEach(sel => {
       if (!sel) return;
       const cur = sel.value;
       sel.innerHTML = '';
-      users.forEach(u => {
+
+      if (cachedUsers.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.innerText = '-- No users registered --';
+        sel.appendChild(opt);
+        return;
+      }
+
+      cachedUsers.forEach(u => {
         const opt = document.createElement('option');
         opt.value = u.username;
-        opt.innerText = `${u.username} (${u.full_name || 'User'})`;
+        const statusLabel = u.is_enrolled ? '✓ Enrolled' : `⚠️ Pending (${u.enrollment_count}/3)`;
+        opt.innerText = `${u.username} (${u.full_name || 'User'}) — ${statusLabel}`;
         sel.appendChild(opt);
       });
-      if (cur && users.some(u => u.username === cur)) {
+
+      // Priority selection: preferredUsername -> previous selection -> first user
+      if (preferredUsername && cachedUsers.some(u => u.username === preferredUsername)) {
+        sel.value = preferredUsername;
+      } else if (cur && cachedUsers.some(u => u.username === cur)) {
         sel.value = cur;
+      } else if (cachedUsers.length > 0) {
+        sel.value = cachedUsers[0].username;
       }
     });
+
+    updateAuthUserStatusHint();
+    updateMonitorUserStatusHint();
+
   } catch (err) {
     console.error('Failed to load users:', err);
+  }
+}
+
+function updateAuthUserStatusHint() {
+  const hintEl = document.getElementById('auth-user-status-hint');
+  const sel = document.getElementById('auth-username');
+  if (!hintEl || !sel) return;
+
+  const username = sel.value;
+  if (!username) {
+    hintEl.innerHTML = '<span style="color: #64748b; font-size: 0.75rem;">No user selected.</span>';
+    return;
+  }
+
+  const user = cachedUsers.find(u => u.username === username);
+  if (!user) {
+    hintEl.innerHTML = '';
+    return;
+  }
+
+  if (user.is_enrolled) {
+    hintEl.innerHTML = `
+      <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); padding: 6px 10px; border-radius: 6px; font-size: 0.75rem; color: #34d399; display: flex; align-items: center; gap: 6px;">
+        <span>✓ <strong>${user.username}</strong> is fully enrolled (${user.enrollment_count} samples recorded) & ready for Biometric AI verification.</span>
+      </div>
+    `;
+  } else {
+    hintEl.innerHTML = `
+      <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); padding: 8px 10px; border-radius: 6px; font-size: 0.76rem; color: #fbbf24; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <span>⚠️ <strong>${user.username}</strong> has only completed ${user.enrollment_count}/3 enrollment samples.</span>
+        <button type="button" class="btn btn-secondary" onclick="switchTab('tab-enrollment'); const s = document.getElementById('enroll-username-select'); if (s) s.value='${user.username}';" style="padding: 3px 8px; font-size: 0.72rem; color: #fbbf24; border-color: rgba(245,158,11,0.4); white-space: nowrap;">
+          Complete Enrollment in Phase 3 →
+        </button>
+      </div>
+    `;
+  }
+}
+
+function updateMonitorUserStatusHint() {
+  const hintEl = document.getElementById('monitor-user-status-hint');
+  const sel = document.getElementById('monitor-username-select');
+  if (!hintEl || !sel) return;
+
+  const username = sel.value;
+  const user = cachedUsers.find(u => u.username === username);
+  if (!user) {
+    hintEl.innerHTML = '';
+    return;
+  }
+
+  if (user.is_enrolled) {
+    hintEl.innerHTML = `<span style="color: #34d399; font-size: 0.72rem;">✓ Profile enrolled & ready for session monitoring.</span>`;
+  } else {
+    hintEl.innerHTML = `<span style="color: #f59e0b; font-size: 0.72rem;">⚠️ Profile pending enrollment (${user.enrollment_count}/3 samples).</span>`;
+  }
+}
+
+async function deleteAllProfiles() {
+  if (!confirm('Are you sure you want to delete ALL registered profiles and enrollment data?\n\nThis will reset user profiles and retrain the baseline model.')) {
+    return;
+  }
+  try {
+    const res = await fetch(`${API_BASE}/api/users`, { method: 'DELETE' });
+    const data = await res.json();
+    if (res.ok) {
+      alert('✓ All user profiles have been deleted.');
+      await loadUsers();
+      await loadSystemStatus();
+      await loadModelMetrics();
+      await loadAuditLogs();
+    } else {
+      alert('Delete failed: ' + (data.detail || data.message || 'Error'));
+    }
+  } catch (err) {
+    alert('Network error: ' + err);
+  }
+}
+
+async function deleteUserProfile(username) {
+  if (!confirm(`Are you sure you want to delete profile '${username}'?`)) {
+    return;
+  }
+  try {
+    const res = await fetch(`${API_BASE}/api/users/${encodeURIComponent(username)}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (res.ok) {
+      await loadUsers();
+      await loadSystemStatus();
+      await loadModelMetrics();
+      await loadAuditLogs();
+    } else {
+      alert('Delete failed: ' + (data.detail || data.message || 'Error'));
+    }
+  } catch (err) {
+    alert('Network error: ' + err);
   }
 }
 
@@ -333,9 +490,23 @@ async function handleRegister(e) {
     });
     const data = await res.json();
     if (res.ok) {
-      alert(`User '${username}' registered! Proceed to enrollment.`);
-      loadUsers();
+      // Clear inputs
+      document.getElementById('reg-username').value = '';
+      document.getElementById('reg-password').value = '';
+      document.getElementById('reg-fullname').value = '';
+
+      // Reload users and immediately set new username as active selection
+      await loadUsers(username);
       loadSystemStatus();
+
+      // Scroll to Step 2 and focus
+      const enrollInput = document.getElementById('enroll-input');
+      if (enrollInput) {
+        enrollInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        enrollInput.focus();
+      }
+
+      alert(`✓ User '${username}' successfully registered!\n\nNow complete Step 2 below (type the pangram and click the targets 3 times) to enroll your biometric profile for Phase 4 authentication.`);
     } else {
       alert(data.detail || 'Registration failed');
     }
@@ -346,6 +517,10 @@ async function handleRegister(e) {
 
 async function submitEnrollmentSample() {
   const username = document.getElementById('enroll-username-select').value;
+  if (!username) {
+    alert('Please register or select a user to enroll.');
+    return;
+  }
   const payload = window.enrollCapture.getPayload();
 
   if (payload.keystroke_events.length < 10) {
@@ -373,8 +548,16 @@ async function submitEnrollmentSample() {
       document.getElementById('enroll-key-count').innerText = '0';
       // Reinitialize click arena for next sample
       initClickArena();
-      loadUsers();
+      await loadUsers(username);
       loadSystemStatus();
+      loadModelMetrics();
+
+      if (data.is_enrolled) {
+        alert(`🎉 Profile '${username}' is now FULLY ENROLLED (3/3 samples)!\n\nThe Dual-Tier XGBoost classifier has been updated automatically. You can now switch to Phase 4 and authenticate with your unique cadence.`);
+      } else {
+        const remaining = data.needed_for_full_enrollment || 1;
+        alert(`Sample recorded! (${data.enrollment_count}/3 completed). Please submit ${remaining} more sample${remaining > 1 ? 's' : ''} to finalize enrollment.`);
+      }
     } else {
       alert(data.detail || 'Enrollment failed');
     }
@@ -507,7 +690,7 @@ function renderAuthDecision(container, res) {
           </span>
           <p style="font-size: 0.85rem; color: #cbd5e1; margin-top: 4px;">${res.decision_message || res.reason || ''}</p>
           ${(res.decision_message || res.reason || '').toLowerCase().includes('not enrolled') ? `
-            <button class="btn btn-secondary" onclick="switchTab('tab-enroll')" style="margin-top: 8px; padding: 5px 12px; font-size: 0.78rem; color: #fbbf24; border-color: rgba(245,158,11,0.4);">
+            <button class="btn btn-secondary" onclick="switchTab('tab-enrollment')" style="margin-top: 8px; padding: 5px 12px; font-size: 0.78rem; color: #fbbf24; border-color: rgba(245,158,11,0.4);">
               Go to Profile Enrollment (Step 2) →
             </button>
           ` : ''}
@@ -638,10 +821,17 @@ function simulateTyping(persona) {
   const targetUser = userSelect && userSelect.value ? userSelect.value : 'selected user';
 
   const pwdInput = document.getElementById('auth-password');
-  pwdInput.value = 'password123';
+  let phrase = pwdInput.value.trim();
+  if (!phrase) {
+    if (targetUser.toLowerCase().includes('bob')) {
+      phrase = 'securepass456';
+    } else {
+      phrase = 'password123';
+    }
+    pwdInput.value = phrase;
+  }
   window.authCapture.reset();
 
-  const phrase = 'password123';
   let t = performance.now();
   let dwellMean = 82;
   let flightMean = 95;

@@ -170,6 +170,13 @@ class AuthenticationEngine:
         conn.commit()
         conn.close()
 
+        # If user just achieved full enrollment, automatically update the XGBoost classifier
+        if is_enrolled:
+            try:
+                self.train_baseline_model()
+            except Exception as e:
+                print(f"[WARN] Auto-retrain upon enrollment completion: {e}")
+
         return {
             "status": "success",
             "username": username,
@@ -335,7 +342,7 @@ class AuthenticationEngine:
         conn.close()
         return logs
 
-    def get_registered_users(self, include_demo: bool = False) -> List[Dict]:
+    def get_registered_users(self, include_demo: bool = True) -> List[Dict]:
         conn = get_connection()
         cursor = conn.cursor()
         if include_demo:
@@ -345,3 +352,51 @@ class AuthenticationEngine:
         rows = cursor.fetchall()
         conn.close()
         return [dict(r) for r in rows]
+
+    def delete_all_users(self) -> Dict[str, Any]:
+        """
+        Deletes all registered user profiles, enrollment samples, and logs.
+        Retrains baseline XGBoost model on the default benchmark cohort.
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM behavioral_samples")
+        cursor.execute("DELETE FROM auth_logs")
+        cursor.execute("DELETE FROM users")
+        conn.commit()
+        conn.close()
+
+        # Retrain baseline model without old enrolled user profiles
+        metrics = self.train_baseline_model()
+        return {
+            "status": "success",
+            "message": "All user profiles, biometric samples, and security logs have been deleted.",
+            "metrics": metrics
+        }
+
+    def delete_user(self, username: str) -> Dict[str, Any]:
+        """
+        Deletes a specific user profile and associated samples.
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT id FROM users WHERE username = ?", (username,))
+        row = cursor.fetchone()
+        if not row:
+            conn.close()
+            return {"status": "error", "message": f"User '{username}' not found"}
+
+        user_id = row["id"]
+        cursor.execute("DELETE FROM behavioral_samples WHERE user_id = ?", (user_id,))
+        cursor.execute("DELETE FROM auth_logs WHERE username = ?", (username,))
+        cursor.execute("DELETE FROM users WHERE id = ?", (user_id,))
+        conn.commit()
+        conn.close()
+
+        # Retrain baseline model with remaining profiles
+        metrics = self.train_baseline_model()
+        return {
+            "status": "success",
+            "message": f"User profile '{username}' has been deleted.",
+            "metrics": metrics
+        }

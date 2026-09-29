@@ -99,8 +99,20 @@ def retrain_model():
     return {"status": "retrained", "metrics": metrics}
 
 @app.get("/api/users")
-def get_users(include_demo: bool = False):
+def get_users(include_demo: bool = True):
     return engine.get_registered_users(include_demo=include_demo)
+
+@app.delete("/api/users")
+@app.post("/api/users/delete_all")
+def delete_all_users():
+    return engine.delete_all_users()
+
+@app.delete("/api/users/{username}")
+def delete_single_user(username: str):
+    res = engine.delete_user(username)
+    if res.get("status") == "error":
+        raise HTTPException(status_code=404, detail=res.get("message"))
+    return res
 
 @app.get("/api/logs")
 def get_audit_logs():
