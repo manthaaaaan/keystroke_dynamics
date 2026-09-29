@@ -53,9 +53,10 @@
       <span class="step-num">PHASE 4</span>
       Real-Time Authentication
     </a>
-    <a class="nav-tab" data-target="tab-monitor">
+    <a class="nav-tab nav-tab-locked" data-target="tab-monitor" onclick="return false;" title="Coming in Phase 5 — WiFi Motion Sensing" style="opacity:0.55; cursor:not-allowed; position:relative;">
       <span class="step-num">PHASE 5</span>
-      Continuous Session Guard
+      Wi-Vi Motion Sensing
+      <span style="position:absolute;top:6px;right:8px;font-size:0.65rem;background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.4);border-radius:4px;padding:1px 6px;letter-spacing:0.04em;">LOCKED</span>
     </a>
     <a class="nav-tab" data-target="tab-logs">
       <span class="step-num">AUDIT</span>
@@ -410,35 +411,49 @@
       </div>
     </section>
 
-    <!-- TAB 5: CONTINUOUS SESSION GUARD (Phase 4 Monitoring) -->
+    <!-- TAB 5: PHASE 5 — Wi-Vi WiFi Motion Sensing (LOCKED / Coming Next) -->
     <section id="tab-monitor" class="tab-content">
-      <div class="card">
-        <div class="card-header">
-          <h2>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            </svg>
-            Continuous Behavioral Session Monitoring
-          </h2>
-          <span class="badge badge-live">CONTINUOUS BIO-AUDIT</span>
+      <div class="card" style="min-height: 420px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px dashed rgba(251,191,36,0.4); background: rgba(251,191,36,0.03);">
+        <!-- Lock Icon -->
+        <div style="width:72px;height:72px;border-radius:50%;background:rgba(251,191,36,0.12);border:2px solid rgba(251,191,36,0.35);display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
         </div>
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
-          Simulates an active enterprise session (e.g., executing high-value bank transfers or editing classified records). The AI continuously samples behavioral keystroke and mouse cadence to detect mid-session shoulder surfing, account sharing, or session hijacking.
+
+        <span style="font-size:0.72rem;font-weight:700;letter-spacing:0.12em;color:#fbbf24;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.3);padding:3px 14px;border-radius:20px;margin-bottom:1.25rem;">PHASE 5 — COMING NEXT</span>
+
+        <h2 style="font-size:1.6rem;font-weight:700;color:#f8fafc;margin-bottom:0.75rem;">Wi-Vi: WiFi-Based Motion Sensing</h2>
+        <p style="font-size:0.95rem;color:var(--text-muted);max-width:560px;line-height:1.7;margin-bottom:2rem;">
+          Phase 5 will extend the biometric authentication engine with
+          <strong style="color:#38bdf8;">passive WiFi CSI (Channel State Information) motion sensing</strong>,
+          allowing the system to detect the user's physical presence, movement signature, and gait pattern
+          through ambient WiFi signals — no camera required.
+          Inspired by the MIT <strong style="color:#a78bfa;">Wi-Vi</strong> research project.
         </p>
 
-        <div style="margin-bottom: 12px; max-width: 380px;">
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Active Session User</label>
-          <select id="monitor-username-select" onchange="updateMonitorUserStatusHint()"></select>
-          <div id="monitor-user-status-hint" style="margin-top: 6px;"></div>
+        <!-- Feature Preview Cards -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;max-width:640px;width:100%;margin-bottom:2rem;">
+          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:1rem;">
+            <div style="font-size:1.4rem;margin-bottom:0.5rem;">📡</div>
+            <div style="font-size:0.8rem;font-weight:600;color:#f8fafc;margin-bottom:0.3rem;">WiFi CSI Capture</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);">Real-time channel state information from ambient routers</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:1rem;">
+            <div style="font-size:1.4rem;margin-bottom:0.5rem;">🚶</div>
+            <div style="font-size:0.8rem;font-weight:600;color:#f8fafc;margin-bottom:0.3rem;">Gait Recognition</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);">Identify unique walking pattern and body movement signature</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:1rem;">
+            <div style="font-size:1.4rem;margin-bottom:0.5rem;">🛡️</div>
+            <div style="font-size:0.8rem;font-weight:600;color:#f8fafc;margin-bottom:0.3rem;">Presence Verification</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);">Confirm physical user presence during active sessions</div>
+          </div>
         </div>
 
-        <textarea id="monitor-text-area" rows="4" placeholder="Perform live session actions (type report text, move mouse across the area)..."></textarea>
-
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
-          <div id="monitor-status-box" style="flex: 1; margin-right: 1rem;">
-            <div style="font-size: 0.85rem; color: #64748b;">Awaiting live sample input...</div>
-          </div>
-          <button class="btn btn-primary" onclick="checkContinuousSession()">Evaluate Session Cadence</button>
+        <div style="font-size:0.78rem;color:#64748b;border-top:1px solid rgba(255,255,255,0.06);padding-top:1.25rem;max-width:500px;">
+          This module is reserved for the next phase of development. The existing keystroke dynamics engine (Phases 1–4) will serve as the behavioral baseline; Wi-Vi motion sensing will add a hardware-level physical presence layer.
         </div>
       </div>
     </section>
