@@ -126,16 +126,28 @@
           <div class="card-header">
             <h2>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/>
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
               </svg>
-              Mouse Kinematics Canvas
+              Keystroke Rhythm & Cadence Analysis
             </h2>
-            <span class="badge" id="hud-mouse-coords">0, 0</span>
+            <span class="badge badge-live">LIVE TELEMETRY</span>
           </div>
           <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">
-            Captures cursor trajectory, velocity distribution, curvature ratio, and click hold duration.
+            Real-time biometric feature extraction from your typing stream (hold times, flight transitions, pauses).
           </p>
-          <canvas id="mouse-canvas"></canvas>
+          <div class="grid-2" style="gap: 12px; margin-top: 1rem;">
+            <div class="metric-box">
+              <div class="metric-label">Hold / Dwell Consistency</div>
+              <div class="metric-val" style="color: var(--accent-cyan);"><span id="hud-dwell-consistency">--</span><span class="metric-unit">%</span></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Typing Cadence (CPS)</div>
+              <div class="metric-val" style="color: var(--accent-emerald);"><span id="hud-cadence-cps">--</span><span class="metric-unit">c/s</span></div>
+            </div>
+          </div>
+          <div style="margin-top: 1rem; padding: 12px; background: rgba(0,0,0,0.3); border-radius: var(--radius-md); font-size: 0.8rem; color: var(--text-muted);">
+            <div><strong>Active Features:</strong> 14 pure keystroke timing parameters (Dwell mean/std/min/max, Flight UD/DD mean/std/median, Cadence, Pause frequency).</div>
+          </div>
         </div>
       </div>
 
@@ -204,16 +216,7 @@
           </div>
           <input type="text" id="enroll-input" placeholder="Type the pangram phrase here...">
 
-          <!-- Mouse Click Targets -->
-          <div style="margin-top: 14px;">
-            <div style="font-size: 0.72rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.06em;">
-              Mouse Click Targets &mdash; Click each dot to measure click dwell &amp; trajectory:
-            </div>
-            <div id="enroll-click-arena" style="position:relative;height:90px;background:rgba(0,0,0,0.35);border:1px dashed rgba(56,189,248,0.3);border-radius:var(--radius-md);overflow:hidden;"></div>
-            <div style="font-size:0.72rem;color:var(--text-dim);margin-top:5px;">
-              Clicks recorded: <span id="enroll-click-count" style="color:var(--accent-emerald);font-weight:700;">0</span> / 5 targets
-            </div>
-          </div>
+
 
           <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px;">
             <span style="font-size: 0.8rem; color: var(--text-muted);">Keystrokes: <span id="enroll-key-count" style="color: var(--accent-cyan); font-weight: 700;">0</span></span>
@@ -272,23 +275,7 @@
                 <div class="metric-val" style="font-size:1.15rem; color:var(--accent-emerald);"><span id="em-keys">--</span></div>
               </div>
             </div>
-            <div style="border-top:1px solid var(--border-subtle);padding-top:10px;">
-              <div style="font-size:0.72rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">MOUSE KINEMATICS</div>
-              <div class="grid-3" style="gap:8px;">
-                <div class="metric-box" style="padding:0.75rem;">
-                  <div class="metric-label">Mean Velocity</div>
-                  <div class="metric-val" style="font-size:1.1rem;color:var(--accent-purple);"><span id="em-mouse-vel">--</span><span class="metric-unit">px/s</span></div>
-                </div>
-                <div class="metric-box" style="padding:0.75rem;">
-                  <div class="metric-label">Curvature Ratio</div>
-                  <div class="metric-val" style="font-size:1.1rem;color:var(--accent-purple);"><span id="em-curve">--</span></div>
-                </div>
-                <div class="metric-box" style="padding:0.75rem;">
-                  <div class="metric-label">Click Dwell</div>
-                  <div class="metric-val" style="font-size:1.1rem;color:var(--accent-purple);"><span id="em-click-dwell">--</span><span class="metric-unit">ms</span></div>
-                </div>
-              </div>
-            </div>
+
             <div style="margin-top:10px;font-size:0.75rem;color:var(--text-muted);">Total enrolled samples for this user: <span id="em-sample-count" style="color:var(--accent-cyan);font-weight:700;">--</span></div>
           </div>
 

@@ -60,7 +60,6 @@ function initCollectors() {
   // 1. Sandbox Collector (Phase 1 & 2 Tab)
   const sandboxInput = document.getElementById('sandbox-input');
   const visualizerStrip = document.getElementById('sandbox-visualizer');
-  const mouseCanvas = document.getElementById('mouse-canvas');
 
   const sandboxCapture = new BiometricCapture({
     onKeyCallback: (evt) => {
@@ -74,10 +73,6 @@ function initCollectors() {
         document.getElementById('hud-flight').innerText = Math.round(evt.flightUD);
       }
       updateCadenceHUD();
-    },
-    onMouseCallback: (m) => {
-      document.getElementById('hud-mouse-coords').innerText = `${Math.round(m.x)}, ${Math.round(m.y)}`;
-      BiometricVisualizer.drawMouseTrajectory(mouseCanvas, sandboxCapture.mouseEvents);
     }
   });
 
@@ -92,9 +87,6 @@ function initCollectors() {
     }
   });
   window.enrollCapture.start(enrollInput);
-
-  // Initialize mouse click arena
-  initClickArena();
 
   // 3. Auth Login Collector
   const authPwd = document.getElementById('auth-password');
@@ -151,10 +143,19 @@ function updateCadenceHUD() {
   if (currentDwellTimes.length > 0) {
     const avgDwell = currentDwellTimes.reduce((a, b) => a + b, 0) / currentDwellTimes.length;
     document.getElementById('hud-avg-dwell').innerText = Math.round(avgDwell);
+    const variance = currentDwellTimes.reduce((acc, val) => acc + Math.pow(val - avgDwell, 2), 0) / currentDwellTimes.length;
+    const std = Math.sqrt(variance);
+    const consistency = Math.max(10, Math.min(99, Math.round(100 - (std / (avgDwell || 1)) * 100)));
+    const consEl = document.getElementById('hud-dwell-consistency');
+    if (consEl) consEl.innerText = consistency;
   }
   if (currentFlightTimes.length > 0) {
     const avgFlight = currentFlightTimes.reduce((a, b) => a + b, 0) / currentFlightTimes.length;
     document.getElementById('hud-avg-flight').innerText = Math.round(avgFlight);
+    const totalTimeSec = (currentFlightTimes.reduce((a, b) => a + b, 0) + currentDwellTimes.reduce((a, b) => a + b, 0)) / 1000;
+    const cps = (currentDwellTimes.length / Math.max(0.5, totalTimeSec)).toFixed(1);
+    const cpsEl = document.getElementById('hud-cadence-cps');
+    if (cpsEl) cpsEl.innerText = cps;
   }
 }
 
@@ -167,6 +168,10 @@ function resetSandbox() {
   document.getElementById('hud-flight').innerText = '--';
   document.getElementById('hud-avg-dwell').innerText = '--';
   document.getElementById('hud-avg-flight').innerText = '--';
+  const c1 = document.getElementById('hud-dwell-consistency');
+  if (c1) c1.innerText = '--';
+  const c2 = document.getElementById('hud-cadence-cps');
+  if (c2) c2.innerText = '--';
 }
 
 // Click arena: 5 randomly placed dots the user must click (measures mouse trajectory & click dwell)
@@ -546,8 +551,6 @@ async function submitEnrollmentSample() {
       document.getElementById('enroll-input').value = '';
       window.enrollCapture.reset();
       document.getElementById('enroll-key-count').innerText = '0';
-      // Reinitialize click arena for next sample
-      initClickArena();
       await loadUsers(username);
       loadSystemStatus();
       loadModelMetrics();
@@ -587,9 +590,6 @@ function showEnrollmentMetrics(data) {
   set('em-pause', f.pause_frequency !== undefined ? (f.pause_frequency * 100).toFixed(1) : '--', 0);
   set('em-backspace', f.backspace_ratio !== undefined ? (f.backspace_ratio * 100).toFixed(1) : '--', 0);
   set('em-keys', sc.keystrokes, 0);
-  set('em-mouse-vel', f.mouse_mean_velocity);
-  set('em-curve', f.mouse_curvature_ratio !== undefined ? f.mouse_curvature_ratio.toFixed(3) : '--', 0);
-  set('em-click-dwell', f.mouse_click_dwell_mean);
   set('em-sample-count', data.enrollment_count, 0);
 
   // Show panel with animation

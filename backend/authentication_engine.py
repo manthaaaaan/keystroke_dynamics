@@ -67,8 +67,8 @@ class AuthenticationEngine:
                     arr_vecs = np.array(vecs)
                     base_mean = np.mean(arr_vecs, axis=0)
                     base_std = np.std(arr_vecs, axis=0)
-                    # Safe std floor for jittering
-                    safe_std = np.maximum(base_std, [10.0]*5 + [15.0]*6 + [0.8] + [0.1]*2 + [35.0]*3 + [0.08, 15.0])
+                    # Safe std floor for jittering (14 keystroke features: 5 dwell + 6 flight + 3 cadence)
+                    safe_std = np.maximum(base_std, [10.0]*5 + [15.0]*6 + [0.8] + [0.1]*2)
 
                     # Include all real captured vectors
                     for v in vecs:
@@ -239,14 +239,8 @@ class AuthenticationEngine:
                 }
             }
 
-        # Check if mouse telemetry was meaningfully present (or keystroke-only password entry)
-        has_mouse = bool(
-            len(raw_mouse) >= 5 
-            and extracted["sample_counts"]["mouse_points"] >= 5 
-            and extracted["feature_dict"]["mouse_mean_velocity"] > 15.0
-        )
-        # Anomaly scoring (context-aware: purely cadence-driven if no mouse activity)
-        anomaly_result = BehavioralAnomalyDetector.score_sample(feature_vector, baseline_profile, has_mouse=has_mouse)
+        # Pure keystroke anomaly scoring
+        anomaly_result = BehavioralAnomalyDetector.score_sample(feature_vector, baseline_profile)
 
         # XGBoost prediction
         xgb_result = self.xgb_authenticator.verify_claimed_user(username, feature_vector)
@@ -303,8 +297,7 @@ class AuthenticationEngine:
         extracted = FeatureExtractor.extract_features(raw_keystrokes, raw_mouse)
         feature_vector = extracted["feature_vector"]
 
-        has_mouse = bool(len(raw_mouse) >= 5 and extracted["sample_counts"]["mouse_points"] >= 5)
-        anomaly_result = BehavioralAnomalyDetector.score_sample(feature_vector, baseline_profile, has_mouse=has_mouse)
+        anomaly_result = BehavioralAnomalyDetector.score_sample(feature_vector, baseline_profile)
         decision = anomaly_result["decision"]
 
         # Log continuous monitor event

@@ -1,8 +1,8 @@
 import numpy as np
-from typing import List, Dict, Any, Tuple
+from typing import List, Dict, Any, Tuple, Optional
 from backend.preprocessing import DataPreprocessor
 
-# Consistent feature names for ML models
+# Pure Keystroke Dynamics Biometrics feature names (14 features)
 FEATURE_NAMES = [
     "dwell_mean",
     "dwell_std",
@@ -17,25 +17,19 @@ FEATURE_NAMES = [
     "flight_dd_median",
     "typing_speed_cps",      # Characters per second
     "pause_frequency",       # Hesitations / pauses > 400ms
-    "backspace_ratio",       # Error correction tendency
-    "mouse_mean_velocity",
-    "mouse_max_velocity",
-    "mouse_velocity_std",
-    "mouse_curvature_ratio", # Trajectory efficiency (straight / total)
-    "mouse_click_dwell_mean" # Click hold duration
+    "backspace_ratio"        # Error correction tendency
 ]
 
 class FeatureExtractor:
     """
     Phase 2: Feature Extraction
-    Transforms cleaned keystrokes and mouse interaction telemetry into
-    a dense biometric representation vector.
+    Transforms raw keystrokes telemetry into a dense biometric representation vector.
+    Pure Keystroke Dynamics (Dwell times, Flight times, Rhythm, Speed, and Cadence).
     """
 
     @classmethod
-    def extract_features(cls, raw_keystrokes: List[Dict[str, Any]], raw_mouse: List[Dict[str, Any]]) -> Dict[str, Any]:
+    def extract_features(cls, raw_keystrokes: List[Dict[str, Any]], raw_mouse: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
         keystrokes = DataPreprocessor.clean_keystrokes(raw_keystrokes)
-        mouse_info = DataPreprocessor.clean_mouse_events(raw_mouse)
 
         # 1. Dwell Times (Hold times)
         dwell_times = [k["dwell_time"] for k in keystrokes]
@@ -98,19 +92,7 @@ class FeatureExtractor:
         backspaces = sum(1 for k in keystrokes if k.get("key") in ("Backspace", "Delete"))
         backspace_ratio = float(backspaces / max(1, len(keystrokes)))
 
-        # 5. Mouse Patterns
-        mouse_mean_velocity = mouse_info.get("mean_velocity", 0.0)
-        mouse_max_velocity = mouse_info.get("max_velocity", 0.0)
-        mouse_velocity_std = mouse_info.get("velocity_std", 0.0)
-
-        total_dist = mouse_info.get("total_distance", 0.0)
-        straight_dist = mouse_info.get("straight_distance", 0.0)
-        curvature_ratio = float(straight_dist / total_dist) if total_dist > 1.0 else 1.0
-
-        click_durations = mouse_info.get("click_durations", [])
-        click_dwell_mean = float(np.mean(click_durations)) if click_durations else 85.0
-
-        # Construct vector
+        # Construct vector (pure keystroke)
         feature_dict = {
             "dwell_mean": dwell_mean,
             "dwell_std": dwell_std,
@@ -125,12 +107,7 @@ class FeatureExtractor:
             "flight_dd_median": flight_dd_median,
             "typing_speed_cps": typing_speed_cps,
             "pause_frequency": pause_frequency,
-            "backspace_ratio": backspace_ratio,
-            "mouse_mean_velocity": mouse_mean_velocity,
-            "mouse_max_velocity": mouse_max_velocity,
-            "mouse_velocity_std": mouse_velocity_std,
-            "mouse_curvature_ratio": curvature_ratio,
-            "mouse_click_dwell_mean": click_dwell_mean
+            "backspace_ratio": backspace_ratio
         }
 
         feature_vector = [feature_dict[name] for name in FEATURE_NAMES]
@@ -140,8 +117,6 @@ class FeatureExtractor:
             "feature_vector": feature_vector,
             "feature_names": FEATURE_NAMES,
             "sample_counts": {
-                "keystrokes": len(keystrokes),
-                "mouse_points": len(mouse_info.get("trajectory", [])),
-                "clicks": len(mouse_info.get("clicks", []))
+                "keystrokes": len(keystrokes)
             }
         }

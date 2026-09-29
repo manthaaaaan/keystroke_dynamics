@@ -5,8 +5,11 @@ Source: Carnegie Mellon University (Killourhy & Maxion, 2009)
 Kaggle Dataset: https://www.kaggle.com/datasets/carlakurban/cmu-keystroke-benchmark-dataset
 Raw file: data/DSL-StrongPasswordData.csv (20,400 keystroke sessions, 51 subjects)
 
-Transforms raw keystroke timing logs (H, UD, DD) into the 19 behavioral feature vectors
-used across the Keystroke Dynamica platform.
+Transforms raw keystroke timing logs (H, UD, DD) into pure 14 keystroke feature vectors:
+- Dwell times (mean, std, median, min, max)
+- Up-to-Down flight times (mean, std, median)
+- Down-to-Down flight times (mean, std, median)
+- Typing cadence (speed CPS, pause frequency, backspace ratio)
 """
 
 from pathlib import Path
@@ -23,7 +26,7 @@ EXTRACTED_FEATURES_PATH = DATA_DIR / "extracted_keystroke_features.csv"
 
 def extract_features_from_cmu_df(df_raw: pd.DataFrame) -> Tuple[pd.DataFrame, pd.Series]:
     """
-    Extracts the 19 standard behavioral biometric features from CMU raw keystroke timings.
+    Extracts the 14 pure keystroke biometric features from CMU raw keystroke timings.
     - H.* columns: Hold / Dwell times (in seconds -> converted to ms)
     - UD.* columns: Up-to-Down flight times (in seconds -> converted to ms)
     - DD.* columns: Down-to-Down flight times (in seconds -> converted to ms)
@@ -61,18 +64,11 @@ def extract_features_from_cmu_df(df_raw: pd.DataFrame) -> Tuple[pd.DataFrame, pd
         "flight_dd_median": np.round(np.median(dd_vals, axis=1), 4),
         "typing_speed_cps": np.round(typing_speed, 4),
         "pause_frequency": np.round(pause_freq, 4),
-        "backspace_ratio": np.zeros(n_samples),
-        # Default mouse kinematics for keyboard password sessions
-        "mouse_mean_velocity": np.zeros(n_samples),
-        "mouse_max_velocity": np.zeros(n_samples),
-        "mouse_velocity_std": np.zeros(n_samples),
-        "mouse_curvature_ratio": np.ones(n_samples),
-        "mouse_click_dwell_mean": np.zeros(n_samples)
+        "backspace_ratio": np.zeros(n_samples)
     }
 
     df_features = pd.DataFrame(feat_dict, columns=FEATURE_NAMES)
-    
-    # Format subject id (e.g. subject 2 -> user_02)
+
     def format_subject(s):
         try:
             return f"user_{int(s):02d}"
@@ -92,29 +88,9 @@ def load_cmu_benchmark_dataset(
 ) -> Tuple[pd.DataFrame, pd.Series]:
     """
     Loads real keystroke sessions from the CMU Kaggle dataset.
-    Extracts features and returns (df_x, sr_y).
+    Extracts 14 pure keystroke features and returns (df_x, sr_y).
     Caches the extracted dataset in data/extracted_keystroke_features.csv.
     """
-    if not RAW_CMU_PATH.exists():
-        # Fallback if raw dataset not found
-        from backend.dataset_generator import generate_synthetic_cohort
-        return generate_synthetic_cohort(num_users, samples_per_user, random_state)
-
-    # Check if cached extracted dataset already exists
-    if EXTRACTED_FEATURES_PATH.exists():
-        try:
-            df_cached = pd.read_csv(EXTRACTED_FEATURES_PATH)
-            if "subject" in df_cached.columns:
-                subjects = sorted(df_cached["subject"].unique())[:num_users]
-                df_sub = df_cached[df_cached["subject"].isin(subjects)]
-                df_sampled = df_sub.groupby("subject").head(samples_per_user).reset_index(drop=True)
-                
-                df_x = df_sampled[FEATURE_NAMES]
-                sr_y = df_sampled["subject"]
-                return df_x, sr_y
-        except Exception:
-            pass
-
     # Read raw CMU dataset and extract features
     df_raw = pd.read_csv(RAW_CMU_PATH)
     df_features, sr_labels = extract_features_from_cmu_df(df_raw)

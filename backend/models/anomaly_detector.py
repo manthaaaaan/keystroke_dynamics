@@ -1,38 +1,32 @@
 import numpy as np
 from typing import Dict, Any, List, Optional
-from sklearn.ensemble import IsolationForest
 from backend.feature_extraction import FEATURE_NAMES
 from backend.config import THRESHOLD_AUTHENTICATED, THRESHOLD_STEP_UP_2FA
 
-# Minimum realistic standard deviations for human biometric variability
-# Prevents tight baselines from causing false rejections during normal human variance
+# Minimum realistic standard deviations for human biometric variability (14 keystroke features)
+# Prevents tight baselines from causing false rejections during normal human day-to-day variance
 MIN_STD_FLOORS = [
     12.0,  # dwell_mean
-    5.0,   # dwell_std
+    6.0,   # dwell_std
     12.0,  # dwell_median
     15.0,  # dwell_min
-    25.0,  # dwell_max
-    18.0,  # flight_ud_mean
-    10.0,  # flight_ud_std
-    18.0,  # flight_ud_median
-    22.0,  # flight_dd_mean
-    12.0,  # flight_dd_std
-    22.0,  # flight_dd_median
+    30.0,  # dwell_max
+    20.0,  # flight_ud_mean
+    12.0,  # flight_ud_std
+    20.0,  # flight_ud_median
+    25.0,  # flight_dd_mean
+    15.0,  # flight_dd_std
+    25.0,  # flight_dd_median
     1.0,   # typing_speed_cps
-    0.12,  # pause_frequency
-    0.10,  # backspace_ratio
-    40.0,  # mouse_mean_velocity
-    50.0,  # mouse_max_velocity
-    20.0,  # mouse_velocity_std
-    0.10,  # mouse_curvature_ratio
-    20.0   # mouse_click_dwell_mean
+    0.15,  # pause_frequency
+    0.10   # backspace_ratio
 ]
 
 class BehavioralAnomalyDetector:
     """
     Phase 3 & 4: User Behavioral Profile & Continuous Anomaly Detection
-    Builds personalized baseline statistical profiles and anomaly detection models
-    to monitor user sessions in real-time.
+    Pure Keystroke Dynamics: Builds personalized baseline statistical profiles
+    and anomaly detection scoring to monitor typing cadence in real-time.
     """
 
     @classmethod
@@ -47,7 +41,7 @@ class BehavioralAnomalyDetector:
 
         means = np.mean(arr, axis=0).tolist()
         raw_stds = np.std(arr, axis=0).tolist()
-        
+
         # Apply standard deviation floors
         stds = []
         for idx, s in enumerate(raw_stds):
@@ -71,13 +65,10 @@ class BehavioralAnomalyDetector:
         }
 
     @classmethod
-    def score_sample(cls, test_vector: List[float], baseline_profile: Dict[str, Any], has_mouse: bool = True) -> Dict[str, Any]:
+    def score_sample(cls, test_vector: List[float], baseline_profile: Dict[str, Any], has_mouse: bool = False) -> Dict[str, Any]:
         """
-        Compares an incoming keystroke/mouse feature vector with the enrolled user's baseline.
-        Context-aware:
-            - If has_mouse is False (e.g. typing password in login portal), evaluates keystroke dynamics
-              without falsely penalizing the user for absent mouse movement.
-            - Detects automated bot / injection attacks with superhuman (<20ms) timing.
+        Compares an incoming keystroke feature vector with the enrolled user's baseline.
+        Evaluates pure keystroke rhythm, key hold durations, and flight transitions.
         """
         means = np.array(baseline_profile.get("means", []))
         stds = np.array(baseline_profile.get("stds", []))
@@ -94,7 +85,7 @@ class BehavioralAnomalyDetector:
             }
 
         # 0. Bot & Replay Attack Heuristic Check
-        # Human physical finger release time rarely drops below 20ms.
+        # Human physical finger release time rarely drops below 18ms.
         dwell_mean_val = float(test[0])
         flight_ud_mean_val = float(test[5])
         if dwell_mean_val < 18.0 or flight_ud_mean_val < 15.0:
@@ -110,32 +101,24 @@ class BehavioralAnomalyDetector:
                 ]
             }
 
-        # 1. Normalized Z-score deviation
-        # Apply standard deviation floors to safeguard against zero-variance enrollment profiles
+        # 1. Normalized Z-score deviation with calibrated floors
         safe_stds = np.array([
             max(float(s), MIN_STD_FLOORS[idx] if idx < len(MIN_STD_FLOORS) else 1e-2)
             for idx, s in enumerate(stds)
         ])
         z_scores = np.abs((test - means) / safe_stds)
-        
-        # Soft-cap z-scores
-        capped_z = np.clip(z_scores, 0.0, 4.0)
-        
-        # 2. Adaptive Feature Weighting
-        weights = np.zeros(len(test))
-        # Dwell features: indices 0-4
-        weights[0:5] = 1.3
-        # Flight features: indices 5-10
-        weights[5:11] = 1.4
-        # Typing cadence & rhythm: indices 11-13
-        weights[11:14] = 1.2
 
-        if has_mouse:
-            # Mouse kinematics: indices 14-18
-            weights[14:19] = 1.0
-        else:
-            # No mouse active: zero out mouse features so login is purely cadence-driven
-            weights[14:19] = 0.0
+        # Soft-cap z-scores at 4.0 to prevent single outliers from dominating
+        capped_z = np.clip(z_scores, 0.0, 4.0)
+
+        # 2. Adaptive Feature Weighting (14 Keystroke Features)
+        weights = np.zeros(len(test))
+        # Dwell features: indices 0-4 (mean, std, median, min, max)
+        weights[0:5] = 1.3
+        # Flight features: indices 5-10 (UD mean/std/med, DD mean/std/med)
+        weights[5:11] = 1.4
+        # Typing cadence & rhythm: indices 11-13 (speed, pauses, backspaces)
+        weights[11:14] = 1.2
 
         weight_sum = np.sum(weights)
         if weight_sum > 0:
@@ -144,9 +127,6 @@ class BehavioralAnomalyDetector:
             weighted_avg_z = 2.0
 
         # 3. Calibrated Sigmoid Anomaly Score
-        # w_avg ~ 0.5-1.0 -> anomaly ~ 0.08-0.24 (High Trust, ACCESS GRANTED)
-        # w_avg ~ 1.3-1.8 -> anomaly ~ 0.36-0.62 (STEP-UP 2FA)
-        # w_avg >= 2.0   -> anomaly >= 0.73 (Impostor, ACCESS DENIED)
         anomaly_score = float(1.0 / (1.0 + np.exp(-2.2 * (weighted_avg_z - 1.55))))
         anomaly_score = round(float(np.clip(anomaly_score, 0.0, 1.0)), 4)
         trust_score = round(float((1.0 - anomaly_score) * 100.0), 1)
@@ -167,8 +147,7 @@ class BehavioralAnomalyDetector:
 
         # 5. Top deviated features for Explainable AI
         deviations = []
-        feature_range = range(len(FEATURE_NAMES)) if has_mouse else range(14)
-        for idx in feature_range:
+        for idx in range(len(FEATURE_NAMES)):
             deviations.append({
                 "feature": FEATURE_NAMES[idx],
                 "z_score": round(float(z_scores[idx]), 2),

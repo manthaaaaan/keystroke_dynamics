@@ -60,18 +60,17 @@ def run_pipeline(num_users: int = 15, samples_per_user: int = 50):
     print(f"  -> Raw Timing Columns: {total_raw_cols} (Hold times, UD flights, DD flights)")
 
     # -------------------------------------------------------------
-    # STEP 2: Extract Biometric Features
+    # STEP 2: Extract Biometric Features (Pure Keystroke Dynamics)
     # -------------------------------------------------------------
-    print("\n[STEP 2/5] Extracting Behavioral Biometric Features...")
+    print("\n[STEP 2/5] Extracting Pure Keystroke Biometric Features...")
     t0 = time.time()
     df_features, sr_labels = extract_features_from_cmu_df(df_raw)
     extract_duration = time.time() - t0
-    print(f"  -> Extracted {len(FEATURE_NAMES)} standard biometric features in {extract_duration:.2f}s:")
+    print(f"  -> Extracted {len(FEATURE_NAMES)} keystroke biometric features in {extract_duration:.2f}s:")
     print(f"     * Dwell Times: mean, std, median, min, max")
     print(f"     * Up-Down Flight Times: mean, std, median")
     print(f"     * Down-Down Flight Times: mean, std, median")
     print(f"     * Typing Cadence: speed (chars/sec), pause frequency, backspace ratio")
-    print(f"     * Mouse Kinematics: velocity, trajectory curvature, click dwell")
 
     # -------------------------------------------------------------
     # STEP 3: Save & Cache Extracted Dataset
@@ -87,7 +86,7 @@ def run_pipeline(num_users: int = 15, samples_per_user: int = 50):
     selected_subjects = sorted(df_dataset["subject"].unique())[:num_users]
     df_cohort = df_dataset[df_dataset["subject"].isin(selected_subjects)]
     df_train_set = df_cohort.groupby("subject").head(samples_per_user).reset_index(drop=True)
-    
+
     df_x = df_train_set[FEATURE_NAMES]
     sr_y = df_train_set["subject"]
     print(f"  -> Prepared Training Cohort: {len(df_x):,} samples across {num_users} users ({samples_per_user} samples/user)")
@@ -95,7 +94,7 @@ def run_pipeline(num_users: int = 15, samples_per_user: int = 50):
     # -------------------------------------------------------------
     # STEP 4: Train XGBoost Multi-Class Classifier
     # -------------------------------------------------------------
-    print(f"\n[STEP 4/5] Training XGBoost Classifier...")
+    print(f"\n[STEP 4/5] Training XGBoost Classifier on Pure Keystroke Features...")
     authenticator = XGBKeystrokeAuthenticator()
     metrics = authenticator.train(df_x, sr_y)
 
