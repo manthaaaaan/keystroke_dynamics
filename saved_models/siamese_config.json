@@ -1,0 +1,19 @@
+{
+  "architecture": "Siamese MLP (Twin Embedding Tower)",
+  "input_dim": 14,
+  "embedding_dim": 16,
+  "layers": [
+    64,
+    32,
+    16
+  ],
+  "dropout_rate": 0.2,
+  "normalization": "L2 unit hypersphere",
+  "loss_function": "Contrastive Loss",
+  "margin": 1.0,
+  "decision_threshold_similarity": 0.9888,
+  "gallery_aggregation": "median",
+  "shadow_mode": true,
+  "eer": 0.1764,
+  "unseen_eer": 0.2146
+}

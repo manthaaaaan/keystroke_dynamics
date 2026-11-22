@@ -19,3 +19,7 @@ ENV/
 # OS files
 .DS_Store
 Thumbs.db
+# Local biometric databases
+data/*.db
+data/*.sqlite
+data/*.sqlite3

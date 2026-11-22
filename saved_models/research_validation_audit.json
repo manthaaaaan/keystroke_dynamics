@@ -1,0 +1,860 @@
+{
+  "timestamp": "2026-11-19 21:12:53",
+  "leakage_audit": {
+    "train_val_session_overlap": 0,
+    "train_test_session_overlap": 0,
+    "unseen_subject_overlap": 0,
+    "pair_overlap": 0,
+    "scaler_max_diff": 0.0
+  },
+  "frozen_thresholds_from_validation": {
+    "tau_eer": 0.9567999839782715,
+    "tau_far_1pct": 0.9959999918937683,
+    "tau_far_5pct": 0.9887999892234802,
+    "tau_f1_max": 0.9345999956130981
+  },
+  "known_test_evaluation": [
+    {
+      "Operating Point": "Balanced EER (Frozen)",
+      "Threshold": 0.9567999839782715,
+      "accuracy": 0.8303,
+      "far": 0.1976,
+      "frr": 0.1419,
+      "precision": 0.8129,
+      "recall": 0.8581,
+      "f1_score": 0.8349
+    },
+    {
+      "Operating Point": "High-Security (FAR<=1%)",
+      "Threshold": 0.9959999918937683,
+      "accuracy": 0.6419,
+      "far": 0.0248,
+      "frr": 0.6915,
+      "precision": 0.9256,
+      "recall": 0.3085,
+      "f1_score": 0.4628
+    },
+    {
+      "Operating Point": "Medium-Security (FAR<=5%)",
+      "Threshold": 0.9887999892234802,
+      "accuracy": 0.7407,
+      "far": 0.0581,
+      "frr": 0.4606,
+      "precision": 0.9027,
+      "recall": 0.5394,
+      "f1_score": 0.6753
+    },
+    {
+      "Operating Point": "Max-F1 (Frozen)",
+      "Threshold": 0.9345999956130981,
+      "accuracy": 0.8199,
+      "far": 0.2833,
+      "frr": 0.0768,
+      "precision": 0.7652,
+      "recall": 0.9232,
+      "f1_score": 0.8368
+    }
+  ],
+  "unseen_test_evaluation": [
+    {
+      "Operating Point": "Balanced EER (Frozen)",
+      "Threshold": 0.9567999839782715,
+      "accuracy": 0.77,
+      "far": 0.1392,
+      "frr": 0.3208,
+      "precision": 0.8299,
+      "recall": 0.6792,
+      "f1_score": 0.747
+    },
+    {
+      "Operating Point": "High-Security (FAR<=1%)",
+      "Threshold": 0.9959999918937683,
+      "accuracy": 0.6156,
+      "far": 0.0124,
+      "frr": 0.7564,
+      "precision": 0.9516,
+      "recall": 0.2436,
+      "f1_score": 0.3879
+    },
+    {
+      "Operating Point": "Medium-Security (FAR<=5%)",
+      "Threshold": 0.9887999892234802,
+      "accuracy": 0.6718,
+      "far": 0.0328,
+      "frr": 0.6236,
+      "precision": 0.9198,
+      "recall": 0.3764,
+      "f1_score": 0.5342
+    },
+    {
+      "Operating Point": "Max-F1 (Frozen)",
+      "Threshold": 0.9345999956130981,
+      "accuracy": 0.7828,
+      "far": 0.226,
+      "frr": 0.2084,
+      "precision": 0.7779,
+      "recall": 0.7916,
+      "f1_score": 0.7847
+    }
+  ],
+  "siamese_vs_xgboost_known": [
+    {
+      "Model": "Siamese MLP (PyTorch)",
+      "ROC-AUC": 0.9070174829797079,
+      "EER (Frozen Val tau)": 0.1976,
+      "FAR": 0.1976,
+      "FRR": 0.1419,
+      "Accuracy": 0.8303,
+      "Precision": 0.8129,
+      "Recall": 0.8581,
+      "F1-Score": 0.8349,
+      "Latency (ms/pair)": 0.737,
+      "Train Time (s)": 26.0
+    },
+    {
+      "Model": "Pairwise XGBoost Verifier",
+      "ROC-AUC": 0.9169692312776787,
+      "EER (Frozen Val tau)": 0.1915,
+      "FAR": 0.1915,
+      "FRR": 0.1293,
+      "Accuracy": 0.8396,
+      "Precision": 0.8197,
+      "Recall": 0.8707,
+      "F1-Score": 0.8445,
+      "Latency (ms/pair)": 0.344,
+      "Train Time (s)": 0.73
+    }
+  ],
+  "siamese_vs_xgboost_unseen": [
+    {
+      "Model": "Siamese MLP (PyTorch)",
+      "ROC-AUC": 0.87031144,
+      "FAR (Frozen tau)": 0.1392,
+      "FRR (Frozen tau)": 0.3208,
+      "Accuracy": 0.77,
+      "F1-Score": 0.747
+    },
+    {
+      "Model": "Pairwise XGBoost Verifier",
+      "ROC-AUC": 0.9008232,
+      "FAR (Frozen tau)": 0.1424,
+      "FRR (Frozen tau)": 0.2584,
+      "Accuracy": 0.7996,
+      "F1-Score": 0.7873
+    }
+  ],
+  "gallery_sensitivity": [
+    {
+      "Gallery Size (K)": 1,
+      "Aggregation Method": "mean",
+      "ROC-AUC": 0.8175,
+      "FAR (at tau_eer)": 0.1333,
+      "FRR (at tau_eer)": 0.5333,
+      "Accuracy": 0.6667,
+      "Mean Genuine Sim": 0.9433,
+      "Mean Impostor Sim": 0.8429
+    },
+    {
+      "Gallery Size (K)": 1,
+      "Aggregation Method": "max",
+      "ROC-AUC": 0.8175,
+      "FAR (at tau_eer)": 0.1333,
+      "FRR (at tau_eer)": 0.5333,
+      "Accuracy": 0.6667,
+      "Mean Genuine Sim": 0.9433,
+      "Mean Impostor Sim": 0.8429
+    },
+    {
+      "Gallery Size (K)": 1,
+      "Aggregation Method": "median",
+      "ROC-AUC": 0.8175,
+      "FAR (at tau_eer)": 0.1333,
+      "FRR (at tau_eer)": 0.5333,
+      "Accuracy": 0.6667,
+      "Mean Genuine Sim": 0.9433,
+      "Mean Impostor Sim": 0.8429
+    },
+    {
+      "Gallery Size (K)": 1,
+      "Aggregation Method": "top2_mean",
+      "ROC-AUC": 0.8175,
+      "FAR (at tau_eer)": 0.1333,
+      "FRR (at tau_eer)": 0.5333,
+      "Accuracy": 0.6667,
+      "Mean Genuine Sim": 0.9433,
+      "Mean Impostor Sim": 0.8429
+    },
+    {
+      "Gallery Size (K)": 1,
+      "Aggregation Method": "composite_0.7_0.3",
+      "ROC-AUC": 0.8175,
+      "FAR (at tau_eer)": 0.1333,
+      "FRR (at tau_eer)": 0.5333,
+      "Accuracy": 0.6667,
+      "Mean Genuine Sim": 0.9433,
+      "Mean Impostor Sim": 0.8429
+    },
+    {
+      "Gallery Size (K)": 2,
+      "Aggregation Method": "mean",
+      "ROC-AUC": 0.8576,
+      "FAR (at tau_eer)": 0.1133,
+      "FRR (at tau_eer)": 0.4733,
+      "Accuracy": 0.7067,
+      "Mean Genuine Sim": 0.9517,
+      "Mean Impostor Sim": 0.8433
+    },
+    {
+      "Gallery Size (K)": 2,
+      "Aggregation Method": "max",
+      "ROC-AUC": 0.8625,
+      "FAR (at tau_eer)": 0.1767,
+      "FRR (at tau_eer)": 0.25,
+      "Accuracy": 0.7867,
+      "Mean Genuine Sim": 0.966,
+      "Mean Impostor Sim": 0.8629
+    },
+    {
+      "Gallery Size (K)": 2,
+      "Aggregation Method": "median",
+      "ROC-AUC": 0.8576,
+      "FAR (at tau_eer)": 0.1133,
+      "FRR (at tau_eer)": 0.4733,
+      "Accuracy": 0.7067,
+      "Mean Genuine Sim": 0.9517,
+      "Mean Impostor Sim": 0.8433
+    },
+    {
+      "Gallery Size (K)": 2,
+      "Aggregation Method": "top2_mean",
+      "ROC-AUC": 0.8576,
+      "FAR (at tau_eer)": 0.1133,
+      "FRR (at tau_eer)": 0.4733,
+      "Accuracy": 0.7067,
+      "Mean Genuine Sim": 0.9517,
+      "Mean Impostor Sim": 0.8433
+    },
+    {
+      "Gallery Size (K)": 2,
+      "Aggregation Method": "composite_0.7_0.3",
+      "ROC-AUC": 0.86,
+      "FAR (at tau_eer)": 0.1367,
+      "FRR (at tau_eer)": 0.3567,
+      "Accuracy": 0.7533,
+      "Mean Genuine Sim": 0.956,
+      "Mean Impostor Sim": 0.8492
+    },
+    {
+      "Gallery Size (K)": 3,
+      "Aggregation Method": "mean",
+      "ROC-AUC": 0.8791,
+      "FAR (at tau_eer)": 0.14,
+      "FRR (at tau_eer)": 0.3467,
+      "Accuracy": 0.7567,
+      "Mean Genuine Sim": 0.9593,
+      "Mean Impostor Sim": 0.8449
+    },
+    {
+      "Gallery Size (K)": 3,
+      "Aggregation Method": "max",
+      "ROC-AUC": 0.8935,
+      "FAR (at tau_eer)": 0.24,
+      "FRR (at tau_eer)": 0.0967,
+      "Accuracy": 0.8317,
+      "Mean Genuine Sim": 0.9812,
+      "Mean Impostor Sim": 0.8779
+    },
+    {
+      "Gallery Size (K)": 3,
+      "Aggregation Method": "median",
+      "ROC-AUC": 0.8792,
+      "FAR (at tau_eer)": 0.14,
+      "FRR (at tau_eer)": 0.29,
+      "Accuracy": 0.785,
+      "Mean Genuine Sim": 0.9616,
+      "Mean Impostor Sim": 0.8427
+    },
+    {
+      "Gallery Size (K)": 3,
+      "Aggregation Method": "top2_mean",
+      "ROC-AUC": 0.8916,
+      "FAR (at tau_eer)": 0.1667,
+      "FRR (at tau_eer)": 0.2333,
+      "Accuracy": 0.8,
+      "Mean Genuine Sim": 0.9714,
+      "Mean Impostor Sim": 0.8603
+    },
+    {
+      "Gallery Size (K)": 3,
+      "Aggregation Method": "composite_0.7_0.3",
+      "ROC-AUC": 0.8852,
+      "FAR (at tau_eer)": 0.1567,
+      "FRR (at tau_eer)": 0.29,
+      "Accuracy": 0.7767,
+      "Mean Genuine Sim": 0.9659,
+      "Mean Impostor Sim": 0.8548
+    },
+    {
+      "Gallery Size (K)": 5,
+      "Aggregation Method": "mean",
+      "ROC-AUC": 0.8964,
+      "FAR (at tau_eer)": 0.1167,
+      "FRR (at tau_eer)": 0.2833,
+      "Accuracy": 0.8,
+      "Mean Genuine Sim": 0.9613,
+      "Mean Impostor Sim": 0.8463
+    },
+    {
+      "Gallery Size (K)": 5,
+      "Aggregation Method": "max",
+      "ROC-AUC": 0.9219,
+      "FAR (at tau_eer)": 0.28,
+      "FRR (at tau_eer)": 0.0267,
+      "Accuracy": 0.8467,
+      "Mean Genuine Sim": 0.989,
+      "Mean Impostor Sim": 0.8906
+    },
+    {
+      "Gallery Size (K)": 5,
+      "Aggregation Method": "median",
+      "ROC-AUC": 0.8939,
+      "FAR (at tau_eer)": 0.1367,
+      "FRR (at tau_eer)": 0.27,
+      "Accuracy": 0.7967,
+      "Mean Genuine Sim": 0.9642,
+      "Mean Impostor Sim": 0.8448
+    },
+    {
+      "Gallery Size (K)": 5,
+      "Aggregation Method": "top2_mean",
+      "ROC-AUC": 0.913,
+      "FAR (at tau_eer)": 0.22,
+      "FRR (at tau_eer)": 0.1467,
+      "Accuracy": 0.8167,
+      "Mean Genuine Sim": 0.9817,
+      "Mean Impostor Sim": 0.8773
+    },
+    {
+      "Gallery Size (K)": 5,
+      "Aggregation Method": "composite_0.7_0.3",
+      "ROC-AUC": 0.906,
+      "FAR (at tau_eer)": 0.15,
+      "FRR (at tau_eer)": 0.2333,
+      "Accuracy": 0.8083,
+      "Mean Genuine Sim": 0.9696,
+      "Mean Impostor Sim": 0.8596
+    },
+    {
+      "Gallery Size (K)": 10,
+      "Aggregation Method": "mean",
+      "ROC-AUC": 0.8952,
+      "FAR (at tau_eer)": 0.1267,
+      "FRR (at tau_eer)": 0.28,
+      "Accuracy": 0.7967,
+      "Mean Genuine Sim": 0.9631,
+      "Mean Impostor Sim": 0.8448
+    },
+    {
+      "Gallery Size (K)": 10,
+      "Aggregation Method": "max",
+      "ROC-AUC": 0.9292,
+      "FAR (at tau_eer)": 0.3133,
+      "FRR (at tau_eer)": 0.01,
+      "Accuracy": 0.8383,
+      "Mean Genuine Sim": 0.9923,
+      "Mean Impostor Sim": 0.8958
+    },
+    {
+      "Gallery Size (K)": 10,
+      "Aggregation Method": "median",
+      "ROC-AUC": 0.894,
+      "FAR (at tau_eer)": 0.13,
+      "FRR (at tau_eer)": 0.2733,
+      "Accuracy": 0.7983,
+      "Mean Genuine Sim": 0.9665,
+      "Mean Impostor Sim": 0.8452
+    },
+    {
+      "Gallery Size (K)": 10,
+      "Aggregation Method": "top2_mean",
+      "ROC-AUC": 0.9203,
+      "FAR (at tau_eer)": 0.2733,
+      "FRR (at tau_eer)": 0.05,
+      "Accuracy": 0.8383,
+      "Mean Genuine Sim": 0.989,
+      "Mean Impostor Sim": 0.8868
+    },
+    {
+      "Gallery Size (K)": 10,
+      "Aggregation Method": "composite_0.7_0.3",
+      "ROC-AUC": 0.9042,
+      "FAR (at tau_eer)": 0.1733,
+      "FRR (at tau_eer)": 0.22,
+      "Accuracy": 0.8033,
+      "Mean Genuine Sim": 0.9718,
+      "Mean Impostor Sim": 0.8601
+    }
+  ],
+  "live_database_results": [
+    {
+      "User": "Manthan",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_1",
+      "Siamese Similarity": 0.9991,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.0637,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "Manthan",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_2",
+      "Siamese Similarity": 0.9975,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.1,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "Manthan",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_3",
+      "Siamese Similarity": 0.9991,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.0611,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "alice_admin",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_1",
+      "Siamese Similarity": 0.9996,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.038,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "alice_admin",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_2",
+      "Siamese Similarity": 0.9997,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.0369,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "alice_admin",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_3",
+      "Siamese Similarity": 0.9997,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.0367,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "alice_admin",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_4",
+      "Siamese Similarity": 0.9996,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.0402,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "alice_admin",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_5",
+      "Siamese Similarity": 0.9994,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.0388,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "bob_engineer",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_1",
+      "Siamese Similarity": 0.9998,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.0464,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "bob_engineer",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_2",
+      "Siamese Similarity": 0.9998,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.0465,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "bob_engineer",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_3",
+      "Siamese Similarity": 0.9997,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.0553,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "bob_engineer",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_4",
+      "Siamese Similarity": 0.9996,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.0512,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "bob_engineer",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_5",
+      "Siamese Similarity": 0.9997,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.0442,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "prajwal",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_1",
+      "Siamese Similarity": 0.9957,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.0575,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "prajwal",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_2",
+      "Siamese Similarity": 0.9942,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.0997,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "prajwal",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_3",
+      "Siamese Similarity": 0.9887,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.1297,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "test1",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_1",
+      "Siamese Similarity": 0.9988,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.1017,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "test1",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_2",
+      "Siamese Similarity": 0.9996,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.0646,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "test1",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_3",
+      "Siamese Similarity": 0.9997,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.0579,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "test1",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_4",
+      "Siamese Similarity": 0.9997,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.0579,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "test1",
+      "Type": "Genuine (Real User)",
+      "Probe Session": "Session_5",
+      "Siamese Similarity": 0.9997,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.0579,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "alice_admin -> Manthan",
+      "Type": "Impostor (Cross-User)",
+      "Probe Session": "Session_0",
+      "Siamese Similarity": 0.679,
+      "Siamese Match?": false,
+      "Anomaly Score": 0.6398,
+      "Anomaly Decision": "STEP_UP_2FA",
+      "Agreement?": true
+    },
+    {
+      "User": "bob_engineer -> Manthan",
+      "Type": "Impostor (Cross-User)",
+      "Probe Session": "Session_0",
+      "Siamese Similarity": 0.9645,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.8486,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": false
+    },
+    {
+      "User": "prajwal -> Manthan",
+      "Type": "Impostor (Cross-User)",
+      "Probe Session": "Session_0",
+      "Siamese Similarity": 0.9872,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.7447,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": false
+    },
+    {
+      "User": "test1 -> Manthan",
+      "Type": "Impostor (Cross-User)",
+      "Probe Session": "Session_0",
+      "Siamese Similarity": 0.9966,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.1468,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": false
+    },
+    {
+      "User": "Manthan -> alice_admin",
+      "Type": "Impostor (Cross-User)",
+      "Probe Session": "Session_0",
+      "Siamese Similarity": 0.6881,
+      "Siamese Match?": false,
+      "Anomaly Score": 0.6663,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": true
+    },
+    {
+      "User": "bob_engineer -> alice_admin",
+      "Type": "Impostor (Cross-User)",
+      "Probe Session": "Session_0",
+      "Siamese Similarity": 0.7416,
+      "Siamese Match?": false,
+      "Anomaly Score": 0.9266,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": true
+    },
+    {
+      "User": "prajwal -> alice_admin",
+      "Type": "Impostor (Cross-User)",
+      "Probe Session": "Session_0",
+      "Siamese Similarity": 0.6924,
+      "Siamese Match?": false,
+      "Anomaly Score": 0.9209,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": true
+    },
+    {
+      "User": "test1 -> alice_admin",
+      "Type": "Impostor (Cross-User)",
+      "Probe Session": "Session_0",
+      "Siamese Similarity": 0.6697,
+      "Siamese Match?": false,
+      "Anomaly Score": 0.7383,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": true
+    },
+    {
+      "User": "Manthan -> bob_engineer",
+      "Type": "Impostor (Cross-User)",
+      "Probe Session": "Session_0",
+      "Siamese Similarity": 0.9571,
+      "Siamese Match?": false,
+      "Anomaly Score": 0.8565,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": true
+    },
+    {
+      "User": "alice_admin -> bob_engineer",
+      "Type": "Impostor (Cross-User)",
+      "Probe Session": "Session_0",
+      "Siamese Similarity": 0.7365,
+      "Siamese Match?": false,
+      "Anomaly Score": 0.9248,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": true
+    },
+    {
+      "User": "prajwal -> bob_engineer",
+      "Type": "Impostor (Cross-User)",
+      "Probe Session": "Session_0",
+      "Siamese Similarity": 0.9899,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.7664,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": false
+    },
+    {
+      "User": "test1 -> bob_engineer",
+      "Type": "Impostor (Cross-User)",
+      "Probe Session": "Session_0",
+      "Siamese Similarity": 0.9781,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.8405,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": false
+    },
+    {
+      "User": "Manthan -> prajwal",
+      "Type": "Impostor (Cross-User)",
+      "Probe Session": "Session_0",
+      "Siamese Similarity": 0.9788,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.82,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": false
+    },
+    {
+      "User": "alice_admin -> prajwal",
+      "Type": "Impostor (Cross-User)",
+      "Probe Session": "Session_0",
+      "Siamese Similarity": 0.718,
+      "Siamese Match?": false,
+      "Anomaly Score": 0.9246,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": true
+    },
+    {
+      "User": "bob_engineer -> prajwal",
+      "Type": "Impostor (Cross-User)",
+      "Probe Session": "Session_0",
+      "Siamese Similarity": 0.989,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.8132,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": false
+    },
+    {
+      "User": "test1 -> prajwal",
+      "Type": "Impostor (Cross-User)",
+      "Probe Session": "Session_0",
+      "Siamese Similarity": 0.9904,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.7194,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": false
+    },
+    {
+      "User": "Manthan -> test1",
+      "Type": "Impostor (Cross-User)",
+      "Probe Session": "Session_0",
+      "Siamese Similarity": 0.9971,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.2109,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": false
+    },
+    {
+      "User": "alice_admin -> test1",
+      "Type": "Impostor (Cross-User)",
+      "Probe Session": "Session_0",
+      "Siamese Similarity": 0.6641,
+      "Siamese Match?": false,
+      "Anomaly Score": 0.7976,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": true
+    },
+    {
+      "User": "bob_engineer -> test1",
+      "Type": "Impostor (Cross-User)",
+      "Probe Session": "Session_0",
+      "Siamese Similarity": 0.9732,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.9008,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": false
+    },
+    {
+      "User": "prajwal -> test1",
+      "Type": "Impostor (Cross-User)",
+      "Probe Session": "Session_0",
+      "Siamese Similarity": 0.9926,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.7809,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": false
+    },
+    {
+      "User": "Bot -> alice_admin",
+      "Type": "Bot Replay Attack (<2ms)",
+      "Probe Session": "Simulated_Bot",
+      "Siamese Similarity": 0.847,
+      "Siamese Match?": false,
+      "Anomaly Score": 0.985,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": true
+    },
+    {
+      "User": "Bot -> Manthan",
+      "Type": "Bot Replay Attack (<2ms)",
+      "Probe Session": "Simulated_Bot",
+      "Siamese Similarity": 0.7101,
+      "Siamese Match?": false,
+      "Anomaly Score": 0.985,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": true
+    },
+    {
+      "User": "Bot -> bob_engineer",
+      "Type": "Bot Replay Attack (<2ms)",
+      "Probe Session": "Simulated_Bot",
+      "Siamese Similarity": 0.6837,
+      "Siamese Match?": false,
+      "Anomaly Score": 0.985,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": true
+    },
+    {
+      "User": "Short (4 keys) -> alice_admin",
+      "Type": "Short/Incomplete (4 keys)",
+      "Probe Session": "Short_Probe",
+      "Siamese Similarity": 0.9984,
+      "Siamese Match?": true,
+      "Anomaly Score": 0.1015,
+      "Anomaly Decision": "GRANTED",
+      "Agreement?": true
+    },
+    {
+      "User": "Short (4 keys) -> Manthan",
+      "Type": "Short/Incomplete (4 keys)",
+      "Probe Session": "Short_Probe",
+      "Siamese Similarity": 0.6686,
+      "Siamese Match?": false,
+      "Anomaly Score": 0.7764,
+      "Anomaly Decision": "DENIED",
+      "Agreement?": true
+    }
+  ]
+}

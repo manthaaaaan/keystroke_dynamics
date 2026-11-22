@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCollectors();
   loadSystemStatus();
   loadModelMetrics();
+  loadSiameseShadowStats();
   loadUsers();
   loadAuditLogs();
 });
@@ -39,6 +40,7 @@ function switchTab(targetId) {
   loadSystemStatus();
   if (targetId === 'tab-model') {
     loadModelMetrics();
+    loadSiameseShadowStats();
   } else if (targetId === 'tab-logs') {
     loadAuditLogs();
   }
@@ -241,6 +243,8 @@ async function loadSystemStatus() {
     const res = await fetch(`${API_BASE}/api/status`);
     const data = await res.json();
     document.getElementById('status-model-type').innerText = data.model_type || 'XGBoost';
+    const dlEl = document.getElementById('status-dl-type');
+    if (dlEl) dlEl.innerText = data.siamese_model_loaded ? 'Siamese MLP' : 'Offline';
     document.getElementById('status-accuracy').innerText = data.model_accuracy ? `${(data.model_accuracy * 100).toFixed(1)}%` : '--';
     document.getElementById('status-users-count').innerText = data.total_registered_users;
     document.getElementById('status-enrolled-count').innerText = data.enrolled_users;
@@ -248,6 +252,7 @@ async function loadSystemStatus() {
     console.error('Failed to load status:', err);
   }
 }
+
 
 async function loadModelMetrics() {
   try {
@@ -619,6 +624,10 @@ async function handleLoginAuth(e) {
   decisionBox.innerHTML = '<div style="color: var(--accent-cyan); font-size: 0.9rem; padding: 1rem 0;">Evaluating Dual-Tier Biometric AI (XGBoost + Anomaly Detector)...</div>';
 
   try {
+    // Check if this run is from a simulated persona test
+    const persona = window.authCapture.simulatedPersona;
+    const groundTruth = persona ? (persona === 'fast' || persona === 'alice' ? 'genuine' : 'impostor') : 'unlabelled';
+
     const res = await fetch(`${API_BASE}/api/authenticate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -626,12 +635,16 @@ async function handleLoginAuth(e) {
         username,
         password,
         keystroke_events: payload.keystroke_events,
-        mouse_events: payload.mouse_events
+        mouse_events: payload.mouse_events,
+        ground_truth_label: groundTruth
       })
     });
     const result = await res.json();
     renderAuthDecision(decisionBox, result);
     loadAuditLogs();
+    loadSiameseShadowStats();
+    // Reset simulated persona after execution
+    window.authCapture.simulatedPersona = null;
   } catch (err) {
     decisionBox.innerHTML = `<div style="color: #f43f5e;">Authentication error: ${err}</div>`;
   }
@@ -703,7 +716,7 @@ function renderAuthDecision(container, res) {
         </div>
       </div>
 
-      <div class="grid-3" style="margin-top: 16px;">
+      <div class="${res.siamese_verification?.available ? 'grid-4' : 'grid-3'}" style="margin-top: 16px;">
         <div class="metric-box">
           <div class="metric-label">Anomaly Score</div>
           <div class="metric-val" style="color: ${badgeColor}; font-size: 1.15rem;">${res.anomaly_score !== undefined ? res.anomaly_score : '--'}</div>
@@ -722,7 +735,16 @@ function renderAuthDecision(container, res) {
                   : 'MISMATCH (Impostor)')}
           </div>
         </div>
+        ${res.siamese_verification?.available ? `
+        <div class="metric-box">
+          <div class="metric-label" title="Phase 2 Controlled Shadow Validation - Non-blocking diagnostic">Siamese MLP (Shadow)</div>
+          <div class="metric-val" style="font-size: 0.95rem; color: ${res.siamese_verification.is_match ? '#c084fc' : '#f43f5e'}; white-space: nowrap;">
+            ${(res.siamese_verification.similarity_score * 100).toFixed(1)}% (${res.siamese_verification.is_match ? 'MATCH' : 'MISMATCH'})
+          </div>
+          <div style="font-size: 0.65rem; color: #94a3b8; margin-top: 2px;">tau=${res.siamese_verification.threshold || 0.9888} (Median)</div>
+        </div>` : ''}
       </div>
+
 
       ${res.comparison && res.comparison.has_baseline ? `
         <!-- Biometric Profile Overlap Section -->
@@ -880,6 +902,7 @@ function simulateTyping(persona) {
     pwdInput.value = phrase;
   }
   window.authCapture.reset();
+  window.authCapture.simulatedPersona = persona;
 
   let t = performance.now();
   let dwellMean = 82;
@@ -967,5 +990,103 @@ async function loadAuditLogs() {
     });
   } catch (err) {
     console.error('Failed to load logs:', err);
+  }
+}
+
+// Phase 2: Siamese MLP Shadow Validation Stats & Diagnostic Logs
+async function loadSiameseShadowStats() {
+  try {
+    const res = await fetch(`${API_BASE}/api/model/siamese/shadow_stats`);
+    if (!res.ok) return;
+    const data = await res.json();
+
+    const threshEl = document.getElementById('shadow-stat-threshold');
+    const aggEl = document.getElementById('shadow-stat-aggregation');
+    const totalEl = document.getElementById('shadow-stat-total');
+    const agreeEl = document.getElementById('shadow-stat-agreement');
+    const labelledEl = document.getElementById('shadow-stat-labelled');
+    const unlabelledEl = document.getElementById('shadow-stat-unlabelled');
+
+    if (threshEl) threshEl.innerText = data.operating_threshold !== undefined ? data.operating_threshold : '0.9888';
+    if (aggEl) aggEl.innerText = data.gallery_aggregation ? (data.gallery_aggregation.toUpperCase() + ' Similarity') : 'Median Similarity';
+    if (totalEl) totalEl.innerText = data.total_evaluations !== undefined ? data.total_evaluations : '--';
+    if (agreeEl) agreeEl.innerText = data.agreement_rate_pct !== undefined ? `${data.agreement_rate_pct}%` : '--%';
+    if (labelledEl) labelledEl.innerText = `${data.verified_genuine_count || 0} / ${data.verified_impostor_count || 0}`;
+    if (unlabelledEl) unlabelledEl.innerText = data.unlabelled_count !== undefined ? data.unlabelled_count : '--';
+
+    // Empirical metrics
+    const msgEl = document.getElementById('shadow-empirical-message');
+    const valsBox = document.getElementById('shadow-empirical-values');
+    const farEl = document.getElementById('shadow-emp-far');
+    const frrEl = document.getElementById('shadow-emp-frr');
+
+    if (data.empirical_metrics && data.empirical_metrics.sufficient_labelled_data) {
+      if (valsBox) valsBox.style.display = 'flex';
+      if (farEl) farEl.innerText = `${data.empirical_metrics.far_pct}%`;
+      if (frrEl) frrEl.innerText = `${data.empirical_metrics.frr_pct}%`;
+      if (msgEl) msgEl.innerText = data.empirical_metrics.message;
+    } else {
+      if (valsBox) valsBox.style.display = 'none';
+      if (msgEl) msgEl.innerText = data.empirical_metrics ? data.empirical_metrics.message : 'Awaiting sufficient labelled data.';
+    }
+
+    // Populate recent shadow logs table
+    const tbody = document.getElementById('shadow-logs-tbody');
+    if (!tbody) return;
+
+    if (!data.recent_evaluations || data.recent_evaluations.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: #64748b; padding: 1rem;">No shadow evaluations recorded yet. Authenticate in Phase 4 to observe diagnostic logging.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = '';
+    data.recent_evaluations.forEach(r => {
+      const isMatch = Boolean(r.predicted_match);
+      const isDecisionGranted = r.existing_decision === 'GRANTED';
+      const agreement = (isMatch && isDecisionGranted) || (!isMatch && !isDecisionGranted);
+
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid rgba(255,255,255,0.04)';
+      tr.innerHTML = `
+        <td style="padding: 8px; font-family: var(--font-mono); font-size: 0.72rem; color: #64748b;">${new Date(r.timestamp).toLocaleTimeString()}</td>
+        <td style="padding: 8px; font-weight: 600;">${r.claimed_user}</td>
+        <td style="padding: 8px; font-family: var(--font-mono); color: ${isMatch ? '#c084fc' : '#f43f5e'};">
+          ${(r.similarity_score !== null && r.similarity_score !== undefined) ? (r.similarity_score * 100).toFixed(1) + '%' : '--'}
+        </td>
+        <td style="padding: 8px; font-family: var(--font-mono); color: #38bdf8;">${r.gallery_size}</td>
+        <td style="padding: 8px; font-size: 0.75rem; color: #94a3b8;">${r.aggregation_method}</td>
+        <td style="padding: 8px;">
+          <span class="badge" style="
+            background: ${isMatch ? 'rgba(192,132,252,0.15)' : 'rgba(244,63,94,0.15)'};
+            color: ${isMatch ? '#c084fc' : '#f87171'};
+            border-color: currentColor;
+            padding: 1px 6px;
+            font-size: 0.7rem;
+          ">${isMatch ? 'MATCH' : 'MISMATCH'}</span>
+        </td>
+        <td style="padding: 8px;">
+          <span class="badge" style="
+            background: ${r.existing_decision === 'GRANTED' ? 'rgba(16,185,129,0.15)' : r.existing_decision === 'STEP_UP_2FA' ? 'rgba(245,158,11,0.15)' : 'rgba(244,63,94,0.15)'};
+            color: ${r.existing_decision === 'GRANTED' ? '#34d399' : r.existing_decision === 'STEP_UP_2FA' ? '#fbbf24' : '#f87171'};
+            border-color: currentColor;
+            padding: 1px 6px;
+            font-size: 0.7rem;
+          ">${r.existing_decision}</span>
+        </td>
+        <td style="padding: 8px;">
+          <span style="font-weight: 700; color: ${agreement ? '#34d399' : '#f59e0b'};">
+            ${agreement ? '✓ Agree' : '⚠ Disagree'}
+          </span>
+        </td>
+        <td style="padding: 8px;">
+          <span style="font-size: 0.7rem; color: ${r.ground_truth_label === 'genuine' ? '#34d399' : r.ground_truth_label === 'impostor' ? '#f43f5e' : '#64748b'};">
+            ${r.ground_truth_label}
+          </span>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    console.error('Failed to load Siamese shadow stats:', err);
   }
 }

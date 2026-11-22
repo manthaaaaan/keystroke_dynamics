@@ -57,6 +57,25 @@ def init_db():
     )
     """)
 
+    # Phase 2: Siamese MLP Controlled Shadow Validation Logs
+    # Strictly diagnostic: Contains NO passwords, NO raw keystrokes, and NO sensitive timing arrays.
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS siamese_shadow_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        timestamp TEXT NOT NULL,
+        claimed_user TEXT NOT NULL,
+        similarity_score REAL,
+        gallery_size INTEGER,
+        aggregation_method TEXT NOT NULL,
+        predicted_match INTEGER NOT NULL, -- 1 for True, 0 for False
+        decision_threshold REAL NOT NULL,
+        existing_anomaly_score REAL NOT NULL,
+        existing_decision TEXT NOT NULL, -- 'GRANTED', 'STEP_UP_2FA', 'DENIED'
+        event_type TEXT DEFAULT 'login', -- 'login' or 'continuous_monitor'
+        ground_truth_label TEXT DEFAULT 'unlabelled' -- 'unlabelled', 'genuine', 'impostor'
+    )
+    """)
+
     conn.commit()
     conn.close()
 

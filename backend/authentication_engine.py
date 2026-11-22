@@ -10,6 +10,8 @@ from backend.database import get_connection
 from backend.feature_extraction import FeatureExtractor, FEATURE_NAMES
 from backend.models.xgb_authenticator import XGBKeystrokeAuthenticator
 from backend.models.anomaly_detector import BehavioralAnomalyDetector
+from backend.models.siamese_mlp import SiameseMLPAuthenticator
+from backend.models.ensemble_scorer import EnsembleScorer
 from backend.dataset_generator import generate_benchmark_keystroke_dataset
 
 class AuthenticationEngine:
@@ -20,9 +22,12 @@ class AuthenticationEngine:
 
     def __init__(self):
         self.xgb_authenticator = XGBKeystrokeAuthenticator()
+        self.siamese_authenticator = SiameseMLPAuthenticator()
+        self.ensemble_scorer = EnsembleScorer()
         # Train initial XGBoost model if not already trained
         if self.xgb_authenticator.model is None:
             self.train_baseline_model()
+
 
     def hash_password(self, password: str) -> str:
         return hashlib.sha256(password.encode("utf-8")).hexdigest()
@@ -187,13 +192,14 @@ class AuthenticationEngine:
             "sample_counts": extracted["sample_counts"]
         }
 
-    def authenticate(self, username: str, password: str, raw_keystrokes: List[Dict], raw_mouse: List[Dict]) -> Dict[str, Any]:
+    def authenticate(self, username: str, password: str, raw_keystrokes: List[Dict], raw_mouse: List[Dict], ground_truth_label: str = "unlabelled") -> Dict[str, Any]:
         """
         Phase 4: Real-time Authentication
         1. Verifies password
         2. Computes behavioral anomaly score against user profile
         3. Computes XGBoost model prediction
-        4. Makes Access Decision (GRANTED, STEP_UP_2FA, DENIED)
+        4. Evaluates Siamese MLP in Controlled Shadow Mode (Non-blocking diagnostic)
+        5. Makes Access Decision (GRANTED, STEP_UP_2FA, DENIED) solely via BehavioralAnomalyDetector
         """
         conn = get_connection()
         cursor = conn.cursor()
@@ -245,9 +251,39 @@ class AuthenticationEngine:
         # XGBoost prediction
         xgb_result = self.xgb_authenticator.verify_claimed_user(username, feature_vector)
 
-        decision = anomaly_result["decision"]
-        anomaly_score = anomaly_result["anomaly_score"]
-        trust_score = anomaly_result["trust_score"]
+        # Deep Learning: Siamese MLP verification against user's enrolled gallery
+        gallery_vectors = []
+        try:
+            cursor.execute("""
+                SELECT features_json FROM behavioral_samples
+                WHERE user_id = ? AND sample_type = 'enrollment'
+            """, (user["id"],))
+            s_rows = cursor.fetchall()
+            for s_row in s_rows:
+                try:
+                    s_data = json.loads(s_row["features_json"])
+                    v = s_data.get("feature_vector")
+                    if v and len(v) == len(FEATURE_NAMES):
+                        gallery_vectors.append(v)
+                except Exception:
+                    pass
+        except Exception:
+            pass
+
+        siamese_result = self.siamese_authenticator.verify_against_gallery(feature_vector, gallery_vectors)
+
+        # Multi-Tier Fusion (Defaults: 1.0 anomaly, 0.0 xgb, 0.0 siamese -> exactly 100% equivalent to original)
+        fused = self.ensemble_scorer.fuse(
+            anomaly_score=anomaly_result["anomaly_score"],
+            xgb_prob=float(xgb_result.get("claimed_user_probability", 0.0)) if (xgb_result.get("is_identity_match") or xgb_result.get("claimed_user_probability")) else 0.0,
+            siamese_similarity=siamese_result.get("similarity_score") if siamese_result.get("available") else None,
+        )
+
+        decision = fused["decision"]
+        anomaly_score = fused["fused_anomaly_score"]
+        trust_score = fused["trust_score"]
+        risk_level = fused["risk_level"]
+        decision_message = fused["decision_message"]
 
         # When access is granted, the verified identity is always the enrolled user profile
         if decision == "GRANTED":
@@ -267,14 +303,28 @@ class AuthenticationEngine:
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             user["id"], username, "login", decision, trust_score, anomaly_score,
-            anomaly_result["risk_level"], json.dumps({
+            risk_level, json.dumps({
                 "anomaly_result": anomaly_result,
                 "xgb_result": xgb_result,
+                "siamese_result": siamese_result,
+                "ensemble_fusion": fused,
                 "features": extracted["feature_dict"]
             }), now
         ))
         conn.commit()
         conn.close()
+
+        # Phase 2: Controlled Shadow-Mode Diagnostic Log (Never affects decision)
+        if siamese_result.get("available"):
+            self.log_siamese_shadow_evaluation(
+                claimed_user=username,
+                siamese_result=siamese_result,
+                anomaly_score=anomaly_result["anomaly_score"],
+                existing_decision=decision,
+                event_type="login",
+                ground_truth_label=ground_truth_label,
+                timestamp=now
+            )
 
         # Compute biometric profile comparison (Original Baseline vs Current Attempt)
         comparison = {"has_baseline": False}
@@ -348,10 +398,12 @@ class AuthenticationEngine:
             "username": username,
             "trust_score": trust_score,
             "anomaly_score": anomaly_score,
-            "risk_level": anomaly_result["risk_level"],
-            "decision_message": anomaly_result["decision_message"],
+            "risk_level": risk_level,
+            "decision_message": decision_message,
             "top_deviations": anomaly_result["top_deviations"],
             "xgb_verification": xgb_result,
+            "siamese_verification": siamese_result,
+            "ensemble_fusion": fused,
             "feature_metrics": extracted["feature_dict"],
             "sample_counts": extracted["sample_counts"],
             "comparison": comparison
@@ -378,7 +430,39 @@ class AuthenticationEngine:
         feature_vector = extracted["feature_vector"]
 
         anomaly_result = BehavioralAnomalyDetector.score_sample(feature_vector, baseline_profile)
-        decision = anomaly_result["decision"]
+
+        # Siamese gallery comparison
+        gallery_vectors = []
+        try:
+            cursor.execute("""
+                SELECT features_json FROM behavioral_samples
+                WHERE user_id = ? AND sample_type = 'enrollment'
+            """, (user["id"],))
+            s_rows = cursor.fetchall()
+            for s_row in s_rows:
+                try:
+                    s_data = json.loads(s_row["features_json"])
+                    v = s_data.get("feature_vector")
+                    if v and len(v) == len(FEATURE_NAMES):
+                        gallery_vectors.append(v)
+                except Exception:
+                    pass
+        except Exception:
+            pass
+
+        siamese_result = self.siamese_authenticator.verify_against_gallery(feature_vector, gallery_vectors)
+
+        fused = self.ensemble_scorer.fuse(
+            anomaly_score=anomaly_result["anomaly_score"],
+            xgb_prob=None,
+            siamese_similarity=siamese_result.get("similarity_score") if siamese_result.get("available") else None,
+        )
+
+        decision = fused["decision"]
+        trust_score = fused["trust_score"]
+        anomaly_score = fused["fused_anomaly_score"]
+        risk_level = fused["risk_level"]
+        decision_message = fused["decision_message"]
 
         # Log continuous monitor event
         cursor.execute("""
@@ -386,21 +470,208 @@ class AuthenticationEngine:
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             user["id"], username, "continuous_monitor", decision,
-            anomaly_result["trust_score"], anomaly_result["anomaly_score"],
-            anomaly_result["risk_level"], json.dumps(anomaly_result), now
+            trust_score, anomaly_score,
+            risk_level, json.dumps({
+                "anomaly_result": anomaly_result,
+                "siamese_result": siamese_result,
+                "ensemble_fusion": fused,
+            }), now
         ))
         conn.commit()
         conn.close()
 
+        # Phase 2: Controlled Shadow-Mode Diagnostic Log (Never affects decision)
+        if siamese_result.get("available"):
+            self.log_siamese_shadow_evaluation(
+                claimed_user=username,
+                siamese_result=siamese_result,
+                anomaly_score=anomaly_result["anomaly_score"],
+                existing_decision=decision,
+                event_type="continuous_monitor",
+                ground_truth_label="unlabelled",
+                timestamp=now
+            )
+
         return {
             "status": "monitored",
             "decision": decision,
-            "trust_score": anomaly_result["trust_score"],
-            "anomaly_score": anomaly_result["anomaly_score"],
-            "risk_level": anomaly_result["risk_level"],
-            "decision_message": anomaly_result["decision_message"],
+            "trust_score": trust_score,
+            "anomaly_score": anomaly_score,
+            "risk_level": risk_level,
+            "decision_message": decision_message,
             "top_deviations": anomaly_result["top_deviations"],
-            "current_metrics": extracted["feature_dict"]
+            "current_metrics": extracted["feature_dict"],
+            "siamese_verification": siamese_result,
+            "ensemble_fusion": fused
+        }
+
+    def log_siamese_shadow_evaluation(
+        self,
+        claimed_user: str,
+        siamese_result: Dict[str, Any],
+        anomaly_score: float,
+        existing_decision: str,
+        event_type: str = "login",
+        ground_truth_label: str = "unlabelled",
+        timestamp: Optional[str] = None
+    ) -> None:
+        """
+        Phase 2 Diagnostic Logging:
+        Records Siamese MLP prediction in shadow mode.
+        Strict Safety: Stores NO passwords, NO raw keystrokes, NO timing arrays,
+        and NO sensitive credentials. Only numeric telemetry and decisions.
+        """
+        if not siamese_result or not siamese_result.get("available"):
+            return
+
+        ts = timestamp or datetime.now().isoformat()
+        try:
+            conn = get_connection()
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT INTO siamese_shadow_logs (
+                    timestamp, claimed_user, similarity_score, gallery_size,
+                    aggregation_method, predicted_match, decision_threshold,
+                    existing_anomaly_score, existing_decision, event_type, ground_truth_label
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                ts,
+                claimed_user,
+                float(siamese_result["similarity_score"]),
+                int(siamese_result.get("gallery_size", 0)),
+                str(siamese_result.get("aggregation_method", "median")),
+                1 if siamese_result.get("is_match") else 0,
+                float(siamese_result.get("threshold", 0.9888)),
+                float(anomaly_score),
+                str(existing_decision),
+                str(event_type),
+                str(ground_truth_label)
+            ))
+            conn.commit()
+            conn.close()
+        except Exception as e:
+            print(f"[WARN] Failed to record Siamese shadow log: {e}")
+
+    def get_siamese_shadow_logs(self, limit: int = 50) -> List[Dict[str, Any]]:
+        """
+        Fetches recent shadow-mode evaluation logs for diagnostic auditing.
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT id, timestamp, claimed_user, similarity_score, gallery_size,
+                   aggregation_method, predicted_match, decision_threshold,
+                   existing_anomaly_score, existing_decision, event_type, ground_truth_label
+            FROM siamese_shadow_logs
+            ORDER BY id DESC LIMIT ?
+        """, (limit,))
+        rows = cursor.fetchall()
+        logs = [dict(r) for r in rows]
+        conn.close()
+        return logs
+
+    def get_siamese_shadow_stats(self) -> Dict[str, Any]:
+        """
+        Phase 2 Monitoring & Calibration Analytics:
+        Computes summary statistics, agreement rate with the existing Anomaly Detector,
+        and empirical FAR/FRR (ONLY when sufficient labelled samples exist).
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("SELECT COUNT(*) FROM siamese_shadow_logs")
+        total_count = cursor.fetchone()[0]
+
+        cursor.execute("SELECT COUNT(*) FROM siamese_shadow_logs WHERE ground_truth_label = 'unlabelled'")
+        unlabelled_count = cursor.fetchone()[0]
+
+        cursor.execute("SELECT COUNT(*) FROM siamese_shadow_logs WHERE ground_truth_label = 'genuine'")
+        genuine_count = cursor.fetchone()[0]
+
+        cursor.execute("SELECT COUNT(*) FROM siamese_shadow_logs WHERE ground_truth_label = 'impostor'")
+        impostor_count = cursor.fetchone()[0]
+
+        # Calculate agreement with existing BehavioralAnomalyDetector
+        # Agreement occurs when:
+        #   (Siamese is_match == 1 AND Anomaly detector == 'GRANTED') OR
+        #   (Siamese is_match == 0 AND Anomaly detector IN ('STEP_UP_2FA', 'DENIED'))
+        cursor.execute("""
+            SELECT COUNT(*) FROM siamese_shadow_logs
+            WHERE (predicted_match = 1 AND existing_decision = 'GRANTED')
+               OR (predicted_match = 0 AND existing_decision IN ('STEP_UP_2FA', 'DENIED'))
+        """)
+        agreements = cursor.fetchone()[0]
+        agreement_pct = round((agreements / total_count * 100.0), 1) if total_count > 0 else 0.0
+
+        # Similarity score distribution
+        cursor.execute("SELECT similarity_score FROM siamese_shadow_logs ORDER BY id DESC")
+        all_sims = [float(r[0]) for r in cursor.fetchall() if r[0] is not None]
+
+        overall_stats = {
+            "mean": round(float(np.mean(all_sims)), 4) if all_sims else None,
+            "median": round(float(np.median(all_sims)), 4) if all_sims else None,
+            "min": round(float(np.min(all_sims)), 4) if all_sims else None,
+            "max": round(float(np.max(all_sims)), 4) if all_sims else None,
+        }
+
+        # Labelled statistics and FAR / FRR (requires >= 5 labelled samples each)
+        empirical_metrics: Dict[str, Any] = {
+            "sufficient_labelled_data": False,
+            "min_required_per_class": 5,
+            "far_pct": None,
+            "frr_pct": None,
+            "message": f"Requires >= 5 verified genuine and >= 5 verified impostor samples for statistical confidence (Current: {genuine_count} genuine, {impostor_count} impostor)."
+        }
+
+        if genuine_count >= 5 and impostor_count >= 5:
+            # Genuine False Rejections (predicted_match == 0 among genuine)
+            cursor.execute("SELECT COUNT(*) FROM siamese_shadow_logs WHERE ground_truth_label = 'genuine' AND predicted_match = 0")
+            false_rejections = cursor.fetchone()[0]
+            frr = round((false_rejections / genuine_count * 100.0), 2)
+
+            # Impostor False Acceptances (predicted_match == 1 among impostor)
+            cursor.execute("SELECT COUNT(*) FROM siamese_shadow_logs WHERE ground_truth_label = 'impostor' AND predicted_match = 1")
+            false_acceptances = cursor.fetchone()[0]
+            far = round((false_acceptances / impostor_count * 100.0), 2)
+
+            empirical_metrics = {
+                "sufficient_labelled_data": True,
+                "min_required_per_class": 5,
+                "genuine_evaluated": genuine_count,
+                "impostor_evaluated": impostor_count,
+                "false_rejections": false_rejections,
+                "false_acceptances": false_acceptances,
+                "far_pct": far,
+                "frr_pct": frr,
+                "message": f"Empirical live validation metrics computed across {genuine_count} genuine and {impostor_count} impostor labelled sessions."
+            }
+
+        # Recent evaluations
+        cursor.execute("""
+            SELECT id, timestamp, claimed_user, similarity_score, gallery_size,
+                   aggregation_method, predicted_match, decision_threshold,
+                   existing_anomaly_score, existing_decision, event_type, ground_truth_label
+            FROM siamese_shadow_logs ORDER BY id DESC LIMIT 15
+        """)
+        recent_rows = cursor.fetchall()
+        recent = [dict(r) for r in recent_rows]
+
+        conn.close()
+
+        active_config = self.siamese_authenticator.config
+        return {
+            "mode": "SHADOW_VALIDATION (NON_BLOCKING)",
+            "operating_threshold": active_config.get("decision_threshold_similarity", 0.9888),
+            "gallery_aggregation": active_config.get("gallery_aggregation", "median"),
+            "total_evaluations": total_count,
+            "unlabelled_count": unlabelled_count,
+            "verified_genuine_count": genuine_count,
+            "verified_impostor_count": impostor_count,
+            "agreements_with_anomaly_detector": agreements,
+            "agreement_rate_pct": agreement_pct,
+            "similarity_stats": overall_stats,
+            "empirical_metrics": empirical_metrics,
+            "recent_evaluations": recent
         }
 
     def get_system_audit_logs(self, limit: int = 50) -> List[Dict]:
@@ -435,6 +706,7 @@ class AuthenticationEngine:
         cursor = conn.cursor()
         cursor.execute("DELETE FROM behavioral_samples")
         cursor.execute("DELETE FROM auth_logs")
+        cursor.execute("DELETE FROM siamese_shadow_logs")
         cursor.execute("DELETE FROM users")
         conn.commit()
         conn.close()
@@ -462,6 +734,7 @@ class AuthenticationEngine:
         user_id = row["id"]
         cursor.execute("DELETE FROM behavioral_samples WHERE user_id = ?", (user_id,))
         cursor.execute("DELETE FROM auth_logs WHERE username = ?", (username,))
+        cursor.execute("DELETE FROM siamese_shadow_logs WHERE claimed_user = ?", (username,))
         cursor.execute("DELETE FROM users WHERE id = ?", (user_id,))
         conn.commit()
         conn.close()

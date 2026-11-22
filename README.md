@@ -1,68 +1,156 @@
 # AI-Enhanced Authentication Framework Using Keystroke Dynamics and Behavioral Biometrics
 
-An enterprise-grade, multi-tier behavioral biometrics authentication platform powered by **XGBoost (Gradient Boosted Decision Trees)** and **Statistical Anomaly Detection**.
+An enterprise-grade, multi-tier behavioral biometrics authentication platform powered by:
+1. **Statistical Anomaly Detection** (Z-Score + Sigmoid Deviations)
+2. **Deep Metric Learning** (Siamese Multi-Layer Perceptron with Contrastive Loss in PyTorch)
+3. **Gradient Boosted Decision Trees** (XGBoost Multi-Class Classification)
 
-Inspired by Kartik Shenoy's seminal research on Kaggle (*Keystroke Dynamics Analysis and Prediction w/ XGB*) and the CMU Keystroke Dynamics Benchmark, this system captures non-intrusive timing rhythms from keyboard and mouse interactions to provide continuous Zero-Trust verification.
-
----
-
-## 🏛 System Flow Architecture
-
-The framework strictly follows the 4-phase behavioral biometric architecture:
-
-```
-[ Phase 1: Data Collection & Preprocessing ]
-        │  • Keystroke Events (keydown, keyup, timestamp, keycode)
-        │  • Mouse Kinematics (trajectory x/y, velocity, click intervals)
-        │  • Noise Filtering & Rollover Normalization
-        ▼
-[ Phase 2: Feature Extraction & Selection ]
-        │  • Dwell Times: Hold duration (t_release - t_press)
-        │  • Flight Times: Up-to-Down (UD) and Down-to-Down (DD)
-        │  • Typing Cadence: Chars/sec, hesitations, error corrections
-        │  • Mouse Patterns: Velocity distribution, curvature straightness
-        ▼
-[ Phase 3: Model Training & Profile Creation ]
-        │  • XGBoost Multi-Class Classifier: User identification & probabilities
-        │  • User Behavioral Profile: Baseline Gaussian distribution & covariance
-        │  • SQLite Profile Database: Enrolled signatures & audit trails
-        ▼
-[ Phase 4: Authentication & Monitoring ]
-        │  • Real-Time Authentication: Password + Biometric Cadence
-        │  • Continuous Session Guard: Live Zero-Trust background monitoring
-        │  • Access Decision: GRANTED (High Trust) | STEP-UP 2FA | DENIED (Impostor)
-```
+Inspired by the CMU Keystroke Dynamics Benchmark (Killourhy & Maxion, 2009) and modern zero-trust security standards, this framework extracts timing rhythms from raw interaction streams to provide continuous biometric verification.
 
 ---
 
-## 🔬 Mathematical & Biometric Foundations
+## 🏛 Multi-Tier Authentication Architecture
 
-### 1. Keystroke Dynamics Metrics
-- **Dwell Time ($H_i$):**
-  $$H_i = t_{\text{release}, i} - t_{\text{press}, i}$$
-- **Up-to-Down Flight Time ($UD_{i, i+1}$):**
-  $$UD_{i, i+1} = t_{\text{press}, i+1} - t_{\text{release}, i}$$
-- **Down-to-Down Flight Time ($DD_{i, i+1}$):**
-  $$DD_{i, i+1} = t_{\text{press}, i+1} - t_{\text{press}, i} = H_i + UD_{i, i+1}$$
-- **Key Rollover:** Handled when $UD_{i, i+1} < 0$ (subsequent key pressed before previous released).
+```
+                       Raw Keystroke Interaction Stream
+                                       │
+                                       ▼
+                     DataPreprocessor.clean_keystrokes()
+                                       │
+                                       ▼
+                    FeatureExtractor.extract_features()
+                                       │
+                         [ 14-Dimensional Vector ]
+                                       │
+         ┌─────────────────────────────┼─────────────────────────────┐
+         │                             │                             │
+         ▼                             ▼                             ▼
+[ Tier 1: Statistical ]     [ Tier 2: Deep Learning ]     [ Tier 3: Multi-Class ]
+Behavioral Anomaly Detector   Siamese MLP Authenticator     XGBoost Classifier
+(Z-Score Distance Matrix)     (Unit Hypersphere Metric)     (Posterior Probabilities)
+         │                             │                             │
+         └─────────────────────────────┼─────────────────────────────┘
+                                       ▼
+                        [ Ensemble Evidence Fusion ]
+                        Default Weights: (1.0, 0.0, 0.0)
+                                       │
+                                       ▼
+                  [ Final Access Decision Engine ]
+                  • GRANTED (Score <= 0.35)
+                  • STEP_UP_2FA (0.35 < Score <= 0.65)
+                  • DENIED (Score > 0.65)
+```
 
-### 2. Mouse Kinematics Metrics
-- **Trajectory Curvature Ratio ($C_r$):**
-  $$C_r = \frac{\sqrt{(x_{\text{end}} - x_{\text{start}})^2 + (y_{\text{end}} - y_{\text{start}})^2}}{\sum_{k=1}^{N-1} \sqrt{(x_{k+1} - x_k)^2 + (y_{k+1} - y_k)^2}}$$
-- **Click Dwell Time:** Duration mouse button is depressed.
+---
 
-### 3. Dual-Tier AI Decision Engine
-1. **Tier 1 (XGBoost Classifier):**
-   - Trained on the 19-dimensional biometric vector across the user population.
-   - Evaluates multi-class posterior probability $P(\text{User}_k \mid \mathbf{x})$.
-2. **Tier 2 (Continuous Anomaly Scorer):**
-   - Computes weighted standardized Mahalanobis/Z-score deviation against the claimed user's enrolled profile $\boldsymbol{\mu}_k, \boldsymbol{\sigma}_k$:
-     $$z_j = \left|\frac{x_j - \mu_{k,j}}{\sigma_{k,j}}\right|$$
-   - Maps aggregate deviation to a sigmoid anomaly score $S_{\text{anomaly}} \in [0.0, 1.0]$.
-   - **Access Decision Rule:**
-     - $S_{\text{anomaly}} \le 0.35 \implies$ **ACCESS GRANTED (Trusted)**
-     - $0.35 < S_{\text{anomaly}} \le 0.65 \implies$ **STEP-UP 2FA (Moderate Deviation)**
-     - $S_{\text{anomaly}} > 0.65 \implies$ **ACCESS DENIED (Impostor / Robot Alert)**
+## 🔬 Deep Learning: Siamese MLP Architecture
+
+### 1. Metric Learning Formulation
+The Siamese network maps a 14-dimensional keystroke feature vector $\mathbf{x} \in \mathbb{R}^{14}$ into a 16-dimensional embedding space:
+$$f_\theta(\mathbf{x}): \mathbb{R}^{14} \longrightarrow \mathbb{R}^{16}$$
+
+Embeddings are projected onto a **unit hypersphere** via $L_2$ normalization:
+$$\mathbf{e} = \frac{f_\theta(\mathbf{x})}{\|f_\theta(\mathbf{x})\|_2}, \quad \|\mathbf{e}\|_2 = 1$$
+
+### 2. Network Topology (Embedding Tower)
+Each branch shares identical weights:
+- **Input Layer:** 14 features (`dwell_mean/std/median/min/max`, `flight_ud_mean/std/median`, `flight_dd_mean/std/median`, `typing_speed_cps`, `pause_frequency`, `backspace_ratio`)
+- **Dense Layer 1:** `Linear(14, 64)` $\rightarrow$ `BatchNorm1d(64)` $\rightarrow$ `ReLU` $\rightarrow$ `Dropout(0.20)`
+- **Dense Layer 2:** `Linear(64, 32)` $\rightarrow$ `BatchNorm1d(32)` $\rightarrow$ `ReLU` $\rightarrow$ `Dropout(0.10)`
+- **Dense Layer 3:** `Linear(32, 16)` $\rightarrow$ $L_2$ Normalization
+
+### 3. Loss Function
+Trained with **Contrastive Loss** over pairs $(\mathbf{x}_1, \mathbf{x}_2)$ with label $y \in \{0, 1\}$ ($y=1$ for genuine, $y=0$ for impostor):
+$$\mathcal{L}(\mathbf{e}_1, \mathbf{e}_2, y) = \frac{1}{2} y \, d^2 + \frac{1}{2} (1 - y) \max(0, m - d)^2$$
+where $d = \|\mathbf{e}_1 - \mathbf{e}_2\|_2$ is the Euclidean distance and margin $m = 1.0$.
+
+### 4. Similarity Scoring & Verification
+Cosine similarity between normalized embeddings:
+$$s = \mathbf{e}_1 \cdot \mathbf{e}_2 = 1 - \frac{1}{2} d^2 \in [-1, 1]$$
+Normalized biometric similarity:
+$$S = \frac{s + 1}{2} \in [0, 1]$$
+
+During authentication, a probe is evaluated against all $K$ enrolled gallery templates $\{\mathbf{g}_1, \dots, \mathbf{g}_K\}$ of the claimed user:
+$$S_{\text{effective}} = 0.70 \cdot \bar{S} + 0.30 \cdot \max_k(S_k)$$
+
+---
+
+## 📊 Empirical Evaluation & Benchmark
+
+Both models were benchmarked on the Carnegie Mellon University (CMU) Keystroke Dynamics Challenge dataset (20,400 sessions, 51 subjects, 400 sessions/subject) under strict leakage-free splits:
+- **Training/Validation Pool:** 41 subjects (16,400 sessions)
+  - Train: 320 sessions/subject (13,120 sessions, 28,700 balanced pairs)
+  - Validation: 40 sessions/subject (1,640 sessions, 4,920 pairs)
+  - Known-User Test: 40 sessions/subject (1,640 sessions, 4,920 pairs)
+- **Unseen Generalization Test Set:** 10 completely held-out subjects (4,000 sessions, 5,000 pairs)
+
+### Quantitative Comparison
+
+| Metric | Baseline XGBoost | Siamese MLP (Seen Users) | Siamese MLP (Unseen Users - Zero Shot) |
+|---|---|---|---|
+| **Paradigm** | Multi-Class Identification | Deep Metric Verification | Zero-Shot Metric Verification |
+| **Accuracy** | 39.51% (41 classes) | **82.36%** | **78.54%** |
+| **ROC-AUC** | N/A (Multi-class) | **0.9070** | **0.8703** |
+| **Equal Error Rate (EER)** | N/A | **17.64%** | **21.46%** |
+| **FAR @ EER** | N/A | 17.64% | 21.44% |
+| **FRR @ EER** | N/A | 17.64% | 21.48% |
+| **Precision** | 0.3924 (Weighted) | **0.8236** | **0.7855** |
+| **Recall** | 0.3951 (Weighted) | **0.8236** | **0.7852** |
+| **F1-Score** | 0.3924 (Weighted) | **0.8236** | **0.7854** |
+| **Inference Latency** | 0.026 ms / sample | **0.002 ms / pair** | **0.002 ms / pair** |
+| **Training Time** | 10.69 s | 26.00 s (20 epochs) | Zero (Inference Only) |
+| **Generalizes to Unseen Users?** | No (Requires Retraining) | N/A | **Yes (Zero-Shot)** |
+
+*Confusion Matrix (Seen Users Test Set: 4,920 pairs):*
+- True Negative (Impostor Correctly Rejected): 2,026
+- False Positive (Impostor Accepted): 434
+- False Negative (Genuine Rejected): 434
+- True Positive (Genuine Correctly Accepted): 2,026
+
+---
+
+## ⚙️ Configuration & Backward Compatibility
+
+### Zero-Weight Guarantee
+To preserve 100% backward compatibility, the framework uses configurable ensemble weights:
+```python
+# backend/config.py
+ENSEMBLE_WEIGHT_ANOMALY = 1.0   # Default: 1.0 (Anomaly detector alone drives decisions)
+ENSEMBLE_WEIGHT_XGB     = 0.0   # Default: 0.0 (XGBoost display-only)
+ENSEMBLE_WEIGHT_SIAMESE = 0.0   # Default: 0.0 (Siamese MLP display-only)
+```
+When `ENSEMBLE_WEIGHT_SIAMESE = 0.0` and `XGB = 0.0`:
+$$\text{Fused Score} = \text{Anomaly Score}$$
+The application behaves identically to the baseline.
+
+### Activating Deep Learning Fusion
+To include Siamese MLP in the decision loop, update environment variables or call `POST /api/model/ensemble/weights`:
+```bash
+# Example: 70% Anomaly + 30% Siamese MLP
+export ENSEMBLE_WEIGHT_ANOMALY=0.70
+export ENSEMBLE_WEIGHT_SIAMESE=0.30
+export ENSEMBLE_WEIGHT_XGB=0.0
+```
+
+---
+
+## 🛠 Model Retraining & Testing
+
+### 1. Retrain Siamese MLP
+```bash
+python train_siamese_mlp.py
+```
+Outputs trained artifacts into `saved_models/`:
+- `siamese_mlp.pt`: Model state dictionary
+- `siamese_scaler.joblib`: Standard scaler fitted on training sessions
+- `siamese_config.json`: Thresholds, architecture hyperparameters
+- `siamese_metrics.json`: Detailed evaluation metrics and sampled ROC curve
+
+### 2. Run Comprehensive Test Suite
+```bash
+python tests/test_siamese_and_auth.py
+```
+Validates zero-weight equivalence, genuine/impostor discrimination, missing feature handling, insufficient enrollment resilience, and corrupted file recovery.
 
 ---
 
@@ -70,30 +158,22 @@ The framework strictly follows the 4-phase behavioral biometric architecture:
 
 ### Prerequisites
 - Python 3.9+
-- Packages: `pip install fastapi uvicorn xgboost scikit-learn numpy pandas joblib`
+- Packages: `pip install -r requirements.txt`
 
 ### Running the System
-From the project root:
 ```bash
 python run.py
 ```
 Open your browser at: **`http://127.0.0.1:8000`**
 
+### Pre-Seeded Demo Profiles
+- `alice_admin` (`password123`) - Fast touch typist (~82ms Dwell, 95ms Flight)
+- `bob_engineer` (`securepass456`) - Methodical typist (~155ms Dwell, 210ms Flight)
+
 ---
 
-## 💻 Testing & Simulation Guide
+## ⚠️ Limitations & Roadmap
 
-1. **Pre-Seeded Demo Profiles:**
-   - Click **"Seed Demo Profiles"** in the top navigation.
-   - Creates two archetypes:
-     - `alice_admin` (Password: `password123`) - Fast touch typist (~82ms Dwell, 95ms Flight).
-     - `bob_engineer` (Password: `securepass456`) - Methodical typist (~155ms Dwell, 210ms Flight).
-2. **Real-Time Authentication Testing:**
-   - Go to **Phase 4: Real-Time Authentication**.
-   - Select `alice_admin`.
-   - Click **"Simulate Alice"** and click **"Authenticate User"** $\rightarrow$ **ACCESS GRANTED (98% Trust)**.
-   - Click **"Simulate Impostor"** and click **"Authenticate User"** $\rightarrow$ **ACCESS DENIED (Severe Anomaly Detected)**.
-   - Click **"Simulate Bot / Replay Attack"** $\rightarrow$ **ACCESS DENIED (Unnatural Instantaneous Timing)**.
-3. **Continuous Session Guard:**
-   - Go to **Phase 4: Continuous Session Guard**.
-   - Type or move mouse in the protected work area to experience live session health monitoring.
+1. **Fixed-Text vs. Free-Text:** The current Siamese MLP is trained on the CMU benchmark which uses a fixed password string (`.tie5Roanl`). Keystroke dynamics can exhibit higher intra-class variance during natural free-text typing.
+2. **Phase 2 (LSTM Sequential Tower):** When $\ge 200$ raw live interaction sessions with varying text lengths are accumulated in `keystroke_biometrics.db`, the architecture can be extended with a Recurrent/Bidirectional LSTM tower consuming raw $(T, 3)$ temporal step arrays.
+3. **Hardware & Environment Variations:** Keyboard switch types (mechanical vs. membrane vs. laptop scissor keys) can shift physical dwell and flight distributions; local calibration via user enrollment samples is essential.

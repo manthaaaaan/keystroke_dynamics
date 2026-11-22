@@ -37,11 +37,20 @@ class BiometricSessionData(BaseModel):
     password: Optional[str] = None
     keystroke_events: List[Dict[str, Any]]
     mouse_events: List[Dict[str, Any]]
+    ground_truth_label: Optional[str] = "unlabelled"  # 'unlabelled', 'genuine', 'impostor'
 
 class ContinuousMonitorRequest(BaseModel):
     username: str
     keystroke_events: List[Dict[str, Any]]
     mouse_events: List[Dict[str, Any]]
+
+class SiameseAggregationRequest(BaseModel):
+    method: str  # 'median', 'mean', 'top2_mean', 'composite_0.7_0.3'
+
+class EnsembleWeightsRequest(BaseModel):
+    weight_anomaly: float
+    weight_xgb: float
+    weight_siamese: float
 
 @app.get("/api/status")
 def get_system_status():
@@ -52,10 +61,21 @@ def get_system_status():
         "model_loaded": engine.xgb_authenticator.model is not None,
         "model_type": engine.xgb_authenticator.model_type,
         "model_accuracy": metrics.get("accuracy", 0.0),
+        "siamese_model_loaded": engine.siamese_authenticator.is_loaded,
+        "siamese_model_type": "Siamese MLP (Deep Metric Learning)",
+        "siamese_shadow_mode": True,
+        "siamese_shadow_threshold": engine.siamese_authenticator.config.get("decision_threshold_similarity", 0.9888),
+        "siamese_gallery_aggregation": engine.siamese_authenticator.config.get("gallery_aggregation", "median"),
+        "ensemble_weights": {
+            "anomaly": engine.ensemble_scorer.default_w_anomaly,
+            "xgb": engine.ensemble_scorer.default_w_xgb,
+            "siamese": engine.ensemble_scorer.default_w_siamese,
+        },
         "total_registered_users": len(users),
         "enrolled_users": len([u for u in users if u.get("is_enrolled")]),
         "recent_logs_count": len(engine.get_system_audit_logs(limit=10))
     }
+
 
 @app.post("/api/register")
 def register_user(req: RegisterRequest):
@@ -79,7 +99,13 @@ def enroll_sample(req: BiometricSessionData):
 def authenticate(req: BiometricSessionData):
     if not req.username or not req.password:
         raise HTTPException(status_code=400, detail="Username and password are required")
-    res = engine.authenticate(req.username.strip(), req.password, req.keystroke_events, req.mouse_events)
+    res = engine.authenticate(
+        req.username.strip(),
+        req.password,
+        req.keystroke_events,
+        req.mouse_events,
+        ground_truth_label=req.ground_truth_label or "unlabelled"
+    )
     return res
 
 @app.post("/api/continuous_monitor")
@@ -92,6 +118,61 @@ def continuous_monitor(req: ContinuousMonitorRequest):
 @app.get("/api/model/metrics")
 def get_model_metrics():
     return engine.xgb_authenticator.metrics
+
+@app.get("/api/model/siamese/metrics")
+def get_siamese_metrics():
+    return engine.siamese_authenticator.metrics
+
+@app.get("/api/model/siamese/config")
+def get_siamese_config():
+    return engine.siamese_authenticator.config
+
+@app.get("/api/model/siamese/shadow_stats")
+def get_siamese_shadow_stats():
+    """
+    Phase 2 Monitoring:
+    Returns summary statistics, agreements, and ground-truth metrics for Siamese shadow validation.
+    """
+    return engine.get_siamese_shadow_stats()
+
+@app.get("/api/model/siamese/shadow_logs")
+def get_siamese_shadow_logs(limit: int = 50):
+    """
+    Phase 2 Diagnostic Logs:
+    Returns non-sensitive shadow evaluation records.
+    """
+    return engine.get_siamese_shadow_logs(limit=min(200, max(1, limit)))
+
+@app.post("/api/model/siamese/aggregation")
+def update_siamese_aggregation(req: SiameseAggregationRequest):
+    """
+    Configures the gallery aggregation method for Siamese MLP evaluation.
+    Safety constraint: 'max' is strictly rejected and overridden to 'median'.
+    """
+    chosen = req.method.lower().strip()
+    if chosen in ["max", "maximum"]:
+        chosen = "median"
+    engine.siamese_authenticator.config["gallery_aggregation"] = chosen
+    return {
+        "status": "updated",
+        "gallery_aggregation": chosen,
+        "note": "Maximum similarity is forbidden due to extreme-value FAR inflation" if req.method.lower().strip() in ["max", "maximum"] else "Configured successfully"
+    }
+
+@app.post("/api/model/ensemble/weights")
+def update_ensemble_weights(req: EnsembleWeightsRequest):
+    engine.ensemble_scorer.default_w_anomaly = max(0.0, req.weight_anomaly)
+    engine.ensemble_scorer.default_w_xgb = max(0.0, req.weight_xgb)
+    engine.ensemble_scorer.default_w_siamese = max(0.0, req.weight_siamese)
+    return {
+        "status": "updated",
+        "weights": {
+            "anomaly": engine.ensemble_scorer.default_w_anomaly,
+            "xgb": engine.ensemble_scorer.default_w_xgb,
+            "siamese": engine.ensemble_scorer.default_w_siamese,
+        }
+    }
+
 
 @app.post("/api/model/retrain")
 def retrain_model():

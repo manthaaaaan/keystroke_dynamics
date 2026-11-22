@@ -29,7 +29,9 @@
     <div class="header-status">
       <span class="badge badge-live">SYSTEM ACTIVE</span>
       <span class="badge" id="header-model-badge">AI: <span id="status-model-type">XGBoost</span></span>
+      <span class="badge" id="header-dl-badge" style="background: rgba(168,85,247,0.15); color: #c084fc; border-color: rgba(168,85,247,0.3);">DL: <span id="status-dl-type">Siamese MLP</span></span>
       <button class="btn btn-secondary" id="btn-seed-demo" onclick="seedDemo()" style="padding: 6px 12px; font-size: 0.78rem;">
+
         Seed Demo Profiles
       </button>
     </div>
@@ -327,6 +329,107 @@
           <div style="margin-top: 1.5rem;">
             <button class="btn btn-primary" id="btn-retrain" onclick="triggerModelRetrain()">Retrain XGBoost Model</button>
           </div>
+        </div>
+      </div>
+
+      <!-- PHASE 2: SIAMESE MLP SHADOW VALIDATION DASHBOARD -->
+      <div class="card" style="margin-top: 1.5rem; border: 1px solid rgba(168,85,247,0.35); background: rgba(168,85,247,0.03);">
+        <div class="card-header">
+          <h2>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <circle cx="12" cy="11" r="3"/>
+            </svg>
+            Phase 2: Siamese MLP Controlled Shadow Validation
+          </h2>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <span class="badge" style="background: rgba(168,85,247,0.2); color: #c084fc; border: 1px solid rgba(168,85,247,0.4);">SHADOW MODE (NON-BLOCKING)</span>
+            <button class="btn btn-secondary" onclick="loadSiameseShadowStats()" style="padding: 4px 10px; font-size: 0.75rem;">Refresh</button>
+          </div>
+        </div>
+
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+          The Siamese MLP runs in parallel during authentication to evaluate deep metric similarity against enrolled user galleries.
+          <strong>Strict Safety:</strong> Results are diagnostic only and <span style="color:#f43f5e; font-weight:600;">NEVER</span> influence access decisions. The <code>BehavioralAnomalyDetector</code> remains the sole decision authority ($w_{\text{anomaly}}=1.0, w_{\text{siamese}}=0.0$).
+        </p>
+
+        <!-- Shadow Mode Configuration Details -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 1.25rem;">
+          <div style="padding: 10px 14px; background: rgba(0,0,0,0.35); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.8rem;">
+            <div style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">Operating Threshold</div>
+            <div style="color: #c084fc; font-weight: 700; font-family: var(--font-mono); font-size: 1rem;" id="shadow-stat-threshold">0.9888</div>
+            <div style="color: #64748b; font-size: 0.7rem;">Frozen Medium-Security ($\text{FAR} \le 5\%$)</div>
+          </div>
+          <div style="padding: 10px 14px; background: rgba(0,0,0,0.35); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.8rem;">
+            <div style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">Gallery Aggregation</div>
+            <div style="color: #38bdf8; font-weight: 700; font-family: var(--font-mono); font-size: 1rem;" id="shadow-stat-aggregation">Median Similarity</div>
+            <div style="color: #64748b; font-size: 0.7rem;">Protected against Max FAR Inflation</div>
+          </div>
+          <div style="padding: 10px 14px; background: rgba(0,0,0,0.35); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.8rem;">
+            <div style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">Decision Authority</div>
+            <div style="color: #34d399; font-weight: 700; font-size: 0.95rem;">BehavioralAnomalyDetector</div>
+            <div style="color: #64748b; font-size: 0.7rem;">Ensemble: 1.0 Anomaly, 0.0 DL</div>
+          </div>
+          <div style="padding: 10px 14px; background: rgba(0,0,0,0.35); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.8rem;">
+            <div style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">Telemetry Privacy</div>
+            <div style="color: #f8fafc; font-weight: 600; font-size: 0.95rem;">Diagnostic Numeric Only</div>
+            <div style="color: #64748b; font-size: 0.7rem;">No raw keystrokes or passwords logged</div>
+          </div>
+        </div>
+
+        <!-- Telemetry Gauges -->
+        <div class="grid-4" style="margin-bottom: 1.25rem;">
+          <div class="metric-box">
+            <div class="metric-label">Total Shadow Runs</div>
+            <div class="metric-val" id="shadow-stat-total" style="color: #c084fc;">--</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Model Agreement</div>
+            <div class="metric-val" id="shadow-stat-agreement" style="color: #34d399;">--%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Verified Genuine / Impostor</div>
+            <div class="metric-val" id="shadow-stat-labelled" style="font-size: 1.1rem; color: #38bdf8;">0 / 0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Unlabelled Live Runs</div>
+            <div class="metric-val" id="shadow-stat-unlabelled" style="color: #94a3b8;">--</div>
+          </div>
+        </div>
+
+        <!-- Empirical Validation Notice / Metrics -->
+        <div id="shadow-empirical-box" style="margin-bottom: 1.25rem; padding: 12px 16px; background: rgba(0,0,0,0.3); border-radius: var(--radius-sm); border-left: 3px solid #38bdf8; font-size: 0.82rem; color: #cbd5e1;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <div id="shadow-empirical-message">Awaiting sufficient labelled ground-truth evaluations ($\ge 5$ verified genuine and $\ge 5$ verified impostors).</div>
+            <div id="shadow-empirical-values" style="display: none; gap: 16px;">
+              <span>Empirical FAR: <strong id="shadow-emp-far" style="color: #f43f5e;">--%</strong></span>
+              <span>Empirical FRR: <strong id="shadow-emp-frr" style="color: #f59e0b;">--%</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Shadow Evaluations Table -->
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.82rem;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">
+                <th style="padding: 8px;">Timestamp</th>
+                <th style="padding: 8px;">Claimed User</th>
+                <th style="padding: 8px;">Siamese Sim</th>
+                <th style="padding: 8px;">Gallery (K)</th>
+                <th style="padding: 8px;">Aggregation</th>
+                <th style="padding: 8px;">Siamese Match ($\ge 0.9888$)</th>
+                <th style="padding: 8px;">Anomaly Decision</th>
+                <th style="padding: 8px;">Agreement</th>
+                <th style="padding: 8px;">Label</th>
+              </tr>
+            </thead>
+            <tbody id="shadow-logs-tbody">
+              <tr>
+                <td colspan="9" style="text-align: center; padding: 1rem; color: #64748b;">No shadow evaluations recorded yet. Authenticate in Phase 4 to observe diagnostic logging.</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>

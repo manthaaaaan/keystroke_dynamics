@@ -1,12 +1,16 @@
 {
   "model_type": "XGBoost Classifier (Gradient Boosted Trees)",
-  "accuracy": 0.7317,
-  "precision": 0.7372,
-  "recall": 0.7317,
-  "f1_score": 0.7186,
-  "num_classes": 12,
+  "accuracy": 0.8548,
+  "precision": 0.8726,
+  "recall": 0.8548,
+  "f1_score": 0.8464,
+  "num_classes": 16,
   "classes": [
     "Manthan",
+    "alice_admin",
+    "bob_engineer",
+    "new_manthan",
+    "prajwal",
     "test1",
     "user_02",
     "user_03",
@@ -21,65 +25,87 @@
   ],
   "feature_importance": [
     {
-      "feature": "dwell_mean",
-      "importance": 0.1385
+      "feature": "flight_dd_std",
+      "importance": 0.1482
     },
     {
-      "feature": "flight_ud_median",
-      "importance": 0.1066
+      "feature": "dwell_mean",
+      "importance": 0.1219
     },
     {
       "feature": "flight_ud_mean",
-      "importance": 0.0981
+      "importance": 0.1016
     },
     {
       "feature": "dwell_max",
-      "importance": 0.094
-    },
-    {
-      "feature": "flight_dd_mean",
-      "importance": 0.0922
+      "importance": 0.0875
     },
     {
       "feature": "dwell_median",
-      "importance": 0.0866
+      "importance": 0.078
     },
     {
       "feature": "flight_dd_median",
-      "importance": 0.0847
-    },
-    {
-      "feature": "dwell_min",
-      "importance": 0.08
+      "importance": 0.0715
     },
     {
       "feature": "flight_ud_std",
-      "importance": 0.0701
-    },
-    {
-      "feature": "typing_speed_cps",
-      "importance": 0.0592
-    },
-    {
-      "feature": "flight_dd_std",
-      "importance": 0.0315
-    },
-    {
-      "feature": "dwell_std",
-      "importance": 0.0305
+      "importance": 0.068
     },
     {
       "feature": "pause_frequency",
-      "importance": 0.0279
+      "importance": 0.068
+    },
+    {
+      "feature": "flight_ud_median",
+      "importance": 0.0678
+    },
+    {
+      "feature": "dwell_min",
+      "importance": 0.0565
+    },
+    {
+      "feature": "typing_speed_cps",
+      "importance": 0.0411
+    },
+    {
+      "feature": "flight_dd_mean",
+      "importance": 0.0392
+    },
+    {
+      "feature": "dwell_std",
+      "importance": 0.0289
     },
     {
       "feature": "backspace_ratio",
-      "importance": 0.0
+      "importance": 0.0218
     }
   ],
   "confusion_matrix": [
     [
-      6,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      9,
+      0,
+      0,
+      0,
       0,
       0,
       0,
@@ -94,7 +120,11 @@
     ],
     [
       0,
-      6,
+      0,
+      9,
+      0,
+      0,
+      0,
       0,
       0,
       0,
@@ -107,6 +137,121 @@
       0
     ],
     [
+      0,
+      0,
+      0,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      0,
+      1,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      0,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       0,
       0,
       7,
@@ -115,36 +260,23 @@
       0,
       0,
       0,
-      0,
-      0,
-      0,
       0
     ],
     [
       0,
       0,
-      1,
-      4,
-      0,
-      1,
       0,
       0,
       0,
-      1,
       0,
-      0
-    ],
-    [
       0,
+      0,
+      0,
+      0,
+      5,
       0,
       2,
       0,
-      4,
-      0,
-      1,
-      0,
-      0,
-      0,
       0,
       0
     ],
@@ -154,71 +286,21 @@
       0,
       0,
       0,
-      6,
-      0,
-      1,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
       0,
       1,
       0,
       1,
+      0,
       0,
       5,
       0,
       0,
       0,
-      0,
       0
     ],
     [
       0,
       0,
-      0,
-      1,
-      2,
-      0,
-      0,
-      2,
-      0,
-      2,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      6,
-      0,
-      0,
-      1
-    ],
-    [
-      0,
-      0,
-      1,
-      0,
-      0,
-      1,
-      1,
-      0,
-      0,
-      3,
-      1,
-      0
-    ],
-    [
       0,
       0,
       0,
@@ -230,6 +312,8 @@
       0,
       0,
       7,
+      0,
+      0,
       0
     ],
     [
@@ -239,16 +323,56 @@
       0,
       0,
       0,
+      0,
       1,
+      1,
+      0,
       0,
       2,
       0,
+      2,
+      1,
+      0
+    ],
+    [
       0,
-      4
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      7
     ]
   ],
-  "train_samples": 328,
-  "test_samples": 82,
-  "total_samples": 410,
-  "last_trained_at": "2026-09-29 19:50:29"
+  "train_samples": 496,
+  "test_samples": 124,
+  "total_samples": 620,
+  "last_trained_at": "2026-11-22 22:36:15"
 }
