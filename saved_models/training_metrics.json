@@ -1,9 +1,9 @@
 {
   "model_type": "XGBoost Classifier (Gradient Boosted Trees)",
   "accuracy": 0.8548,
-  "precision": 0.8726,
+  "precision": 0.8731,
   "recall": 0.8548,
-  "f1_score": 0.8464,
+  "f1_score": 0.8465,
   "num_classes": 16,
   "classes": [
     "Manthan",
@@ -25,60 +25,60 @@
   ],
   "feature_importance": [
     {
-      "feature": "flight_dd_std",
-      "importance": 0.1482
+      "feature": "pause_frequency",
+      "importance": 0.1291
     },
     {
       "feature": "dwell_mean",
-      "importance": 0.1219
-    },
-    {
-      "feature": "flight_ud_mean",
-      "importance": 0.1016
-    },
-    {
-      "feature": "dwell_max",
-      "importance": 0.0875
+      "importance": 0.1021
     },
     {
       "feature": "dwell_median",
-      "importance": 0.078
-    },
-    {
-      "feature": "flight_dd_median",
-      "importance": 0.0715
+      "importance": 0.0949
     },
     {
       "feature": "flight_ud_std",
-      "importance": 0.068
+      "importance": 0.0936
     },
     {
-      "feature": "pause_frequency",
-      "importance": 0.068
+      "feature": "flight_dd_std",
+      "importance": 0.0902
+    },
+    {
+      "feature": "flight_ud_mean",
+      "importance": 0.0834
+    },
+    {
+      "feature": "dwell_max",
+      "importance": 0.0786
     },
     {
       "feature": "flight_ud_median",
-      "importance": 0.0678
+      "importance": 0.0763
+    },
+    {
+      "feature": "flight_dd_median",
+      "importance": 0.0693
     },
     {
       "feature": "dwell_min",
-      "importance": 0.0565
-    },
-    {
-      "feature": "typing_speed_cps",
-      "importance": 0.0411
+      "importance": 0.0505
     },
     {
       "feature": "flight_dd_mean",
-      "importance": 0.0392
+      "importance": 0.0476
+    },
+    {
+      "feature": "typing_speed_cps",
+      "importance": 0.0389
     },
     {
       "feature": "dwell_std",
-      "importance": 0.0289
+      "importance": 0.0273
     },
     {
       "feature": "backspace_ratio",
-      "importance": 0.0218
+      "importance": 0.0182
     }
   ],
   "confusion_matrix": [
@@ -216,9 +216,9 @@
       0,
       0,
       0,
-      4,
+      5,
       0,
-      3,
+      2,
       0,
       0,
       0,
@@ -324,11 +324,11 @@
       0,
       0,
       0,
-      1,
+      0,
       1,
       0,
       0,
-      2,
+      3,
       0,
       2,
       1,
@@ -338,18 +338,18 @@
       0,
       0,
       0,
-      1,
-      0,
-      0,
       0,
       1,
       0,
       0,
+      2,
       0,
       0,
       0,
       0,
-      5,
+      0,
+      0,
+      4,
       0
     ],
     [
@@ -374,5 +374,5 @@
   "train_samples": 496,
   "test_samples": 124,
   "total_samples": 620,
-  "last_trained_at": "2026-11-22 22:36:15"
+  "last_trained_at": "2026-12-03 22:06:03"
 }

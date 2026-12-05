@@ -17,9 +17,12 @@ ENV/
 *.swo
 
 # OS files
-.DS_Store
+.DS_Store   
 Thumbs.db
 # Local biometric databases
 data/*.db
 data/*.sqlite
 data/*.sqlite3
+
+# Large pretrained PyTorch weights (>100MB GitHub limit)
+saved_models/*.pt

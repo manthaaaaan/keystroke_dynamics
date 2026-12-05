@@ -1,15 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI-Enhanced Authentication Framework | Keystroke Dynamics & Behavioral Biometrics</title>
-  <meta name="description" content="Dual-tier AI authentication framework using XGBoost and behavioral anomaly detection based on keystroke rhythm and mouse dynamics.">
+  <meta name="description"
+    content="Dual-tier AI authentication framework using XGBoost and behavioral anomaly detection based on keystroke rhythm and mouse dynamics.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="/static/css/styles.css">
 </head>
+
 <body>
 
   <!-- Top Navigation Header -->
@@ -17,8 +22,8 @@
     <div class="brand">
       <div class="brand-icon">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
-          <rect x="2" y="4" width="20" height="16" rx="2"/>
-          <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 16h8"/>
+          <rect x="2" y="4" width="20" height="16" rx="2" />
+          <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 16h8" />
         </svg>
       </div>
       <div class="brand-title">
@@ -29,8 +34,11 @@
     <div class="header-status">
       <span class="badge badge-live">SYSTEM ACTIVE</span>
       <span class="badge" id="header-model-badge">AI: <span id="status-model-type">XGBoost</span></span>
-      <span class="badge" id="header-dl-badge" style="background: rgba(168,85,247,0.15); color: #c084fc; border-color: rgba(168,85,247,0.3);">DL: <span id="status-dl-type">Siamese MLP</span></span>
-      <button class="btn btn-secondary" id="btn-seed-demo" onclick="seedDemo()" style="padding: 6px 12px; font-size: 0.78rem;">
+      <span class="badge" id="header-dl-badge"
+        style="background: rgba(168,85,247,0.15); color: #c084fc; border-color: rgba(168,85,247,0.3);">DL: <span
+          id="status-dl-type">Siamese MLP</span></span>
+      <button class="btn btn-secondary" id="btn-seed-demo" onclick="seedDemo()"
+        style="padding: 6px 12px; font-size: 0.78rem;">
 
         Seed Demo Profiles
       </button>
@@ -55,10 +63,24 @@
       <span class="step-num">PHASE 4</span>
       Real-Time Authentication
     </a>
-    <a class="nav-tab nav-tab-locked" data-target="tab-monitor" onclick="return false;" title="Coming in Phase 5 — WiFi Motion Sensing" style="opacity:0.55; cursor:not-allowed; position:relative;">
+    <a class="nav-tab" data-target="tab-gesture">
+      <span class="step-num">EXP 2.1</span>
+      Visual Gesture Studio
+    </a>
+    <a class="nav-tab" data-target="tab-face">
+      <span class="step-num">EXP F</span>
+      Face Verification Studio
+    </a>
+    <a class="nav-tab" data-target="tab-unified">
+      <span class="step-num">EXP U</span>
+      Unified Verification
+    </a>
+    <a class="nav-tab nav-tab-locked" data-target="tab-monitor" onclick="return false;"
+      title="Coming in Phase 5 — WiFi Motion Sensing" style="opacity:0.55; cursor:not-allowed; position:relative;">
       <span class="step-num">PHASE 5</span>
       Wi-Vi Motion Sensing
-      <span style="position:absolute;top:6px;right:8px;font-size:0.65rem;background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.4);border-radius:4px;padding:1px 6px;letter-spacing:0.04em;">LOCKED</span>
+      <span
+        style="position:absolute;top:6px;right:8px;font-size:0.65rem;background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.4);border-radius:4px;padding:1px 6px;letter-spacing:0.04em;">LOCKED</span>
     </a>
     <a class="nav-tab" data-target="tab-logs">
       <span class="step-num">AUDIT</span>
@@ -78,19 +100,24 @@
           <div class="card-header">
             <h2>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 6v6l4 2" />
               </svg>
               Live Keystroke Dynamics Input
             </h2>
-            <button class="btn btn-secondary" onclick="resetSandbox()" style="padding: 4px 10px; font-size: 0.75rem;">Reset</button>
+            <button class="btn btn-secondary" onclick="resetSandbox()"
+              style="padding: 4px 10px; font-size: 0.75rem;">Reset</button>
           </div>
           <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
-            Type freely into the test area. The framework records dwell duration ($t_{release} - t_{press}$) and flight intervals ($UD$ and $DD$) in real time.
+            Type freely into the test area. The framework records dwell duration ($t_{release} - t_{press}$) and flight
+            intervals ($UD$ and $DD$) in real time.
           </p>
-          <textarea id="sandbox-input" rows="4" placeholder="Start typing here to test your unique keystroke cadence..."></textarea>
-          
+          <textarea id="sandbox-input" rows="4"
+            placeholder="Start typing here to test your unique keystroke cadence..."></textarea>
+
           <div style="margin-top: 1rem;">
-            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px;">LIVE KEYSTROKE TIMING RIBBON</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px;">LIVE KEYSTROKE TIMING RIBBON
+            </div>
             <div id="sandbox-visualizer" class="keystroke-visualizer"></div>
           </div>
         </div>
@@ -99,7 +126,7 @@
           <div class="card-header">
             <h2>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
               </svg>
               Keystroke Rhythm & Cadence Analysis
             </h2>
@@ -111,15 +138,19 @@
           <div class="grid-2" style="gap: 12px; margin-top: 1rem;">
             <div class="metric-box">
               <div class="metric-label">Hold / Dwell Consistency</div>
-              <div class="metric-val" style="color: var(--accent-cyan);"><span id="hud-dwell-consistency">--</span><span class="metric-unit">%</span></div>
+              <div class="metric-val" style="color: var(--accent-cyan);"><span id="hud-dwell-consistency">--</span><span
+                  class="metric-unit">%</span></div>
             </div>
             <div class="metric-box">
               <div class="metric-label">Typing Cadence (CPS)</div>
-              <div class="metric-val" style="color: var(--accent-emerald);"><span id="hud-cadence-cps">--</span><span class="metric-unit">c/s</span></div>
+              <div class="metric-val" style="color: var(--accent-emerald);"><span id="hud-cadence-cps">--</span><span
+                  class="metric-unit">c/s</span></div>
             </div>
           </div>
-          <div style="margin-top: 1rem; padding: 12px; background: rgba(0,0,0,0.3); border-radius: var(--radius-md); font-size: 0.8rem; color: var(--text-muted);">
-            <div><strong>Active Features:</strong> 14 pure keystroke timing parameters (Dwell mean/std/min/max, Flight UD/DD mean/std/median, Cadence, Pause frequency).</div>
+          <div
+            style="margin-top: 1rem; padding: 12px; background: rgba(0,0,0,0.3); border-radius: var(--radius-md); font-size: 0.8rem; color: var(--text-muted);">
+            <div><strong>Active Features:</strong> 14 pure keystroke timing parameters (Dwell mean/std/min/max, Flight
+              UD/DD mean/std/median, Cadence, Pause frequency).</div>
           </div>
         </div>
       </div>
@@ -183,16 +214,22 @@
           </div>
 
           <!-- Pangram phrase covering all 26 alphabets -->
-          <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(56,189,248,0.4); padding: 12px; border-radius: var(--radius-md); margin-bottom: 10px;">
-            <div style="font-size: 0.68rem; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.08em;">Pangram — covers all 26 letters a to z:</div>
-            <div id="enroll-phrase" style="font-family: var(--font-mono); font-size: 0.9rem; color: var(--accent-cyan); letter-spacing: 0.03em;">&quot;the quick brown fox jumps over the lazy dog&quot;</div>
+          <div
+            style="background: rgba(0,0,0,0.3); border: 1px solid rgba(56,189,248,0.4); padding: 12px; border-radius: var(--radius-md); margin-bottom: 10px;">
+            <div
+              style="font-size: 0.68rem; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.08em;">
+              Pangram — covers all 26 letters a to z:</div>
+            <div id="enroll-phrase"
+              style="font-family: var(--font-mono); font-size: 0.9rem; color: var(--accent-cyan); letter-spacing: 0.03em;">
+              &quot;the quick brown fox jumps over the lazy dog&quot;</div>
           </div>
           <input type="text" id="enroll-input" placeholder="Type the pangram phrase here...">
 
 
 
           <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px;">
-            <span style="font-size: 0.8rem; color: var(--text-muted);">Keystrokes: <span id="enroll-key-count" style="color: var(--accent-cyan); font-weight: 700;">0</span></span>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Keystrokes: <span id="enroll-key-count"
+                style="color: var(--accent-cyan); font-weight: 700;">0</span></span>
             <button class="btn btn-emerald" onclick="submitEnrollmentSample()">Submit Enrollment Sample</button>
           </div>
         </div>
@@ -204,52 +241,65 @@
           <div class="card" id="enroll-metrics-panel" style="display:none;">
             <div class="card-header">
               <h2 style="color:var(--accent-emerald);">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
                 Last Sample — Extracted Metrics
               </h2>
               <span class="badge badge-live">PHASE 1 &amp; 2 REAL DATA</span>
             </div>
-            <div style="font-size:0.72rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">KEYSTROKE DYNAMICS</div>
+            <div style="font-size:0.72rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">KEYSTROKE DYNAMICS
+            </div>
             <div class="grid-3" style="gap:8px;margin-bottom:12px;">
               <div class="metric-box" style="padding:0.75rem;">
                 <div class="metric-label">Dwell Mean</div>
-                <div class="metric-val" style="font-size:1.15rem;"><span id="em-dwell-mean">--</span><span class="metric-unit">ms</span></div>
+                <div class="metric-val" style="font-size:1.15rem;"><span id="em-dwell-mean">--</span><span
+                    class="metric-unit">ms</span></div>
               </div>
               <div class="metric-box" style="padding:0.75rem;">
                 <div class="metric-label">Dwell Std Dev</div>
-                <div class="metric-val" style="font-size:1.15rem;"><span id="em-dwell-std">--</span><span class="metric-unit">ms</span></div>
+                <div class="metric-val" style="font-size:1.15rem;"><span id="em-dwell-std">--</span><span
+                    class="metric-unit">ms</span></div>
               </div>
               <div class="metric-box" style="padding:0.75rem;">
                 <div class="metric-label">Dwell Median</div>
-                <div class="metric-val" style="font-size:1.15rem;"><span id="em-dwell-med">--</span><span class="metric-unit">ms</span></div>
+                <div class="metric-val" style="font-size:1.15rem;"><span id="em-dwell-med">--</span><span
+                    class="metric-unit">ms</span></div>
               </div>
               <div class="metric-box" style="padding:0.75rem;">
                 <div class="metric-label">Flight UD Mean</div>
-                <div class="metric-val" style="font-size:1.15rem;"><span id="em-flight-ud">--</span><span class="metric-unit">ms</span></div>
+                <div class="metric-val" style="font-size:1.15rem;"><span id="em-flight-ud">--</span><span
+                    class="metric-unit">ms</span></div>
               </div>
               <div class="metric-box" style="padding:0.75rem;">
                 <div class="metric-label">Flight DD Mean</div>
-                <div class="metric-val" style="font-size:1.15rem;"><span id="em-flight-dd">--</span><span class="metric-unit">ms</span></div>
+                <div class="metric-val" style="font-size:1.15rem;"><span id="em-flight-dd">--</span><span
+                    class="metric-unit">ms</span></div>
               </div>
               <div class="metric-box" style="padding:0.75rem;">
                 <div class="metric-label">Typing Speed</div>
-                <div class="metric-val" style="font-size:1.15rem;"><span id="em-speed">--</span><span class="metric-unit">c/s</span></div>
+                <div class="metric-val" style="font-size:1.15rem;"><span id="em-speed">--</span><span
+                    class="metric-unit">c/s</span></div>
               </div>
               <div class="metric-box" style="padding:0.75rem;">
                 <div class="metric-label">Pause Freq</div>
-                <div class="metric-val" style="font-size:1.15rem;"><span id="em-pause">--</span><span class="metric-unit">%</span></div>
+                <div class="metric-val" style="font-size:1.15rem;"><span id="em-pause">--</span><span
+                    class="metric-unit">%</span></div>
               </div>
               <div class="metric-box" style="padding:0.75rem;">
                 <div class="metric-label">Backspace Rate</div>
-                <div class="metric-val" style="font-size:1.15rem;"><span id="em-backspace">--</span><span class="metric-unit">%</span></div>
+                <div class="metric-val" style="font-size:1.15rem;"><span id="em-backspace">--</span><span
+                    class="metric-unit">%</span></div>
               </div>
               <div class="metric-box" style="padding:0.75rem;">
                 <div class="metric-label">Keys Captured</div>
-                <div class="metric-val" style="font-size:1.15rem; color:var(--accent-emerald);"><span id="em-keys">--</span></div>
+                <div class="metric-val" style="font-size:1.15rem; color:var(--accent-emerald);"><span
+                    id="em-keys">--</span></div>
               </div>
             </div>
 
-            <div style="margin-top:10px;font-size:0.75rem;color:var(--text-muted);">Total enrolled samples for this user: <span id="em-sample-count" style="color:var(--accent-cyan);font-weight:700;">--</span></div>
+            <div style="margin-top:10px;font-size:0.75rem;color:var(--text-muted);">Total enrolled samples for this
+              user: <span id="em-sample-count" style="color:var(--accent-cyan);font-weight:700;">--</span></div>
           </div>
 
           <!-- Enrolled Profiles Database -->
@@ -257,14 +307,24 @@
             <div class="card-header">
               <h2>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                 </svg>
                 Enrolled Behavioral Profiles
               </h2>
               <div style="display: flex; gap: 8px;">
-                <button class="btn btn-secondary" onclick="loadUsers()" style="padding:4px 10px;font-size:0.75rem;">Refresh</button>
-                <button class="btn btn-secondary" onclick="deleteAllProfiles()" style="padding:4px 10px;font-size:0.75rem; color:#f43f5e; border-color:rgba(244,63,94,0.4);" title="Delete all registered user profiles">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:2px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                <button class="btn btn-secondary" onclick="loadUsers()"
+                  style="padding:4px 10px;font-size:0.75rem;">Refresh</button>
+                <button class="btn btn-secondary" onclick="deleteAllProfiles()"
+                  style="padding:4px 10px;font-size:0.75rem; color:#f43f5e; border-color:rgba(244,63,94,0.4);"
+                  title="Delete all registered user profiles">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    style="vertical-align:middle;margin-right:2px;">
+                    <polyline points="3 6 5 6 21 6" />
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                  </svg>
                   Delete All Profiles
                 </button>
               </div>
@@ -301,14 +361,17 @@
           <div class="card-header">
             <h2>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+                <line x1="18" y1="20" x2="18" y2="10" />
+                <line x1="12" y1="20" x2="12" y2="4" />
+                <line x1="6" y1="20" x2="6" y2="14" />
               </svg>
               XGBoost Feature Importance
             </h2>
             <span class="badge badge-live">GRADIENT BOOSTED TREES</span>
           </div>
           <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1rem;">
-            Relative contribution of each biometric signal in distinguishing genuine typists (matches Kartik's Kaggle analysis).
+            Relative contribution of each biometric signal in distinguishing genuine typists (matches Kartik's Kaggle
+            analysis).
           </p>
           <div id="feature-importance-list"></div>
         </div>
@@ -318,60 +381,83 @@
             <h2>Model Configuration & Benchmark Dataset</h2>
           </div>
           <div style="font-size: 0.85rem; line-height: 1.8; color: #cbd5e1;">
-            <p><strong>Architecture:</strong> Dual-Tier (XGBoost Classifier + Mahalanobis / Gaussian Anomaly Detector)</p>
+            <p><strong>Architecture:</strong> Dual-Tier (XGBoost Classifier + Mahalanobis / Gaussian Anomaly Detector)
+            </p>
             <p><strong>Dataset Source:</strong> CMU Keystroke Dynamics Challenge Benchmark Cohort</p>
             <p><strong>Classes:</strong> <span id="metric-classes">--</span> distinct behavioral subject profiles</p>
             <p><strong>Total Samples:</strong> <span id="metric-total-samples">--</span></p>
-            <p><strong>Last Retrained:</strong> <span id="metric-last-trained" style="color: var(--accent-cyan); font-family: var(--font-mono);">--</span></p>
-            <p><strong>Features:</strong> 14-dimensional pure keystroke vector (Dwell times, UD/DD flights, typing speed, pause rate, error ratio)</p>
+            <p><strong>Last Retrained:</strong> <span id="metric-last-trained"
+                style="color: var(--accent-cyan); font-family: var(--font-mono);">--</span></p>
+            <p><strong>Features:</strong> 14-dimensional pure keystroke vector (Dwell times, UD/DD flights, typing
+              speed, pause rate, error ratio)</p>
             <p><strong>Inference Latency:</strong> &lt; 1.5ms per login attempt</p>
           </div>
           <div style="margin-top: 1.5rem;">
-            <button class="btn btn-primary" id="btn-retrain" onclick="triggerModelRetrain()">Retrain XGBoost Model</button>
+            <button class="btn btn-primary" id="btn-retrain" onclick="triggerModelRetrain()">Retrain XGBoost
+              Model</button>
           </div>
         </div>
       </div>
 
       <!-- PHASE 2: SIAMESE MLP SHADOW VALIDATION DASHBOARD -->
-      <div class="card" style="margin-top: 1.5rem; border: 1px solid rgba(168,85,247,0.35); background: rgba(168,85,247,0.03);">
+      <div class="card"
+        style="margin-top: 1.5rem; border: 1px solid rgba(168,85,247,0.35); background: rgba(168,85,247,0.03);">
         <div class="card-header">
           <h2>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-              <circle cx="12" cy="11" r="3"/>
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <circle cx="12" cy="11" r="3" />
             </svg>
             Phase 2: Siamese MLP Controlled Shadow Validation
           </h2>
           <div style="display: flex; gap: 8px; align-items: center;">
-            <span class="badge" style="background: rgba(168,85,247,0.2); color: #c084fc; border: 1px solid rgba(168,85,247,0.4);">SHADOW MODE (NON-BLOCKING)</span>
-            <button class="btn btn-secondary" onclick="loadSiameseShadowStats()" style="padding: 4px 10px; font-size: 0.75rem;">Refresh</button>
+            <span class="badge"
+              style="background: rgba(168,85,247,0.2); color: #c084fc; border: 1px solid rgba(168,85,247,0.4);">SHADOW
+              MODE (NON-BLOCKING)</span>
+            <button class="btn btn-secondary" onclick="loadSiameseShadowStats()"
+              style="padding: 4px 10px; font-size: 0.75rem;">Refresh</button>
           </div>
         </div>
 
         <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
-          The Siamese MLP runs in parallel during authentication to evaluate deep metric similarity against enrolled user galleries.
-          <strong>Strict Safety:</strong> Results are diagnostic only and <span style="color:#f43f5e; font-weight:600;">NEVER</span> influence access decisions. The <code>BehavioralAnomalyDetector</code> remains the sole decision authority ($w_{\text{anomaly}}=1.0, w_{\text{siamese}}=0.0$).
+          The Siamese MLP runs in parallel during authentication to evaluate deep metric similarity against enrolled
+          user galleries.
+          <strong>Strict Safety:</strong> Results are diagnostic only and <span
+            style="color:#f43f5e; font-weight:600;">NEVER</span> influence access decisions. The
+          <code>BehavioralAnomalyDetector</code> remains the sole decision authority ($w_{\text{anomaly}}=1.0,
+          w_{\text{siamese}}=0.0$).
         </p>
 
         <!-- Shadow Mode Configuration Details -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 1.25rem;">
-          <div style="padding: 10px 14px; background: rgba(0,0,0,0.35); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.8rem;">
-            <div style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">Operating Threshold</div>
-            <div style="color: #c084fc; font-weight: 700; font-family: var(--font-mono); font-size: 1rem;" id="shadow-stat-threshold">0.9888</div>
+        <div
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 1.25rem;">
+          <div
+            style="padding: 10px 14px; background: rgba(0,0,0,0.35); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.8rem;">
+            <div style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">Operating Threshold
+            </div>
+            <div style="color: #c084fc; font-weight: 700; font-family: var(--font-mono); font-size: 1rem;"
+              id="shadow-stat-threshold">0.9888</div>
             <div style="color: #64748b; font-size: 0.7rem;">Frozen Medium-Security ($\text{FAR} \le 5\%$)</div>
           </div>
-          <div style="padding: 10px 14px; background: rgba(0,0,0,0.35); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.8rem;">
-            <div style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">Gallery Aggregation</div>
-            <div style="color: #38bdf8; font-weight: 700; font-family: var(--font-mono); font-size: 1rem;" id="shadow-stat-aggregation">Median Similarity</div>
+          <div
+            style="padding: 10px 14px; background: rgba(0,0,0,0.35); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.8rem;">
+            <div style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">Gallery Aggregation
+            </div>
+            <div style="color: #38bdf8; font-weight: 700; font-family: var(--font-mono); font-size: 1rem;"
+              id="shadow-stat-aggregation">Median Similarity</div>
             <div style="color: #64748b; font-size: 0.7rem;">Protected against Max FAR Inflation</div>
           </div>
-          <div style="padding: 10px 14px; background: rgba(0,0,0,0.35); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.8rem;">
-            <div style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">Decision Authority</div>
+          <div
+            style="padding: 10px 14px; background: rgba(0,0,0,0.35); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.8rem;">
+            <div style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">Decision Authority
+            </div>
             <div style="color: #34d399; font-weight: 700; font-size: 0.95rem;">BehavioralAnomalyDetector</div>
             <div style="color: #64748b; font-size: 0.7rem;">Ensemble: 1.0 Anomaly, 0.0 DL</div>
           </div>
-          <div style="padding: 10px 14px; background: rgba(0,0,0,0.35); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.8rem;">
-            <div style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">Telemetry Privacy</div>
+          <div
+            style="padding: 10px 14px; background: rgba(0,0,0,0.35); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.8rem;">
+            <div style="color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">Telemetry Privacy
+            </div>
             <div style="color: #f8fafc; font-weight: 600; font-size: 0.95rem;">Diagnostic Numeric Only</div>
             <div style="color: #64748b; font-size: 0.7rem;">No raw keystrokes or passwords logged</div>
           </div>
@@ -398,9 +484,11 @@
         </div>
 
         <!-- Empirical Validation Notice / Metrics -->
-        <div id="shadow-empirical-box" style="margin-bottom: 1.25rem; padding: 12px 16px; background: rgba(0,0,0,0.3); border-radius: var(--radius-sm); border-left: 3px solid #38bdf8; font-size: 0.82rem; color: #cbd5e1;">
+        <div id="shadow-empirical-box"
+          style="margin-bottom: 1.25rem; padding: 12px 16px; background: rgba(0,0,0,0.3); border-radius: var(--radius-sm); border-left: 3px solid #38bdf8; font-size: 0.82rem; color: #cbd5e1;">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-            <div id="shadow-empirical-message">Awaiting sufficient labelled ground-truth evaluations ($\ge 5$ verified genuine and $\ge 5$ verified impostors).</div>
+            <div id="shadow-empirical-message">Awaiting sufficient labelled ground-truth evaluations ($\ge 5$ verified
+              genuine and $\ge 5$ verified impostors).</div>
             <div id="shadow-empirical-values" style="display: none; gap: 16px;">
               <span>Empirical FAR: <strong id="shadow-emp-far" style="color: #f43f5e;">--%</strong></span>
               <span>Empirical FRR: <strong id="shadow-emp-frr" style="color: #f59e0b;">--%</strong></span>
@@ -412,7 +500,8 @@
         <div style="overflow-x: auto;">
           <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.82rem;">
             <thead>
-              <tr style="border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">
+              <tr
+                style="border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">
                 <th style="padding: 8px;">Timestamp</th>
                 <th style="padding: 8px;">Claimed User</th>
                 <th style="padding: 8px;">Siamese Sim</th>
@@ -426,7 +515,8 @@
             </thead>
             <tbody id="shadow-logs-tbody">
               <tr>
-                <td colspan="9" style="text-align: center; padding: 1rem; color: #64748b;">No shadow evaluations recorded yet. Authenticate in Phase 4 to observe diagnostic logging.</td>
+                <td colspan="9" style="text-align: center; padding: 1rem; color: #64748b;">No shadow evaluations
+                  recorded yet. Authenticate in Phase 4 to observe diagnostic logging.</td>
               </tr>
             </tbody>
           </table>
@@ -441,15 +531,16 @@
           <div class="card-header">
             <h2>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
               Biometric Enhanced Login Portal
             </h2>
             <span class="badge badge-live">ZERO TRUST</span>
           </div>
           <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
-            Enter user credentials. The framework measures your typing rhythm (dwell time & flight times) and mouse movement during the login action.
+            Enter user credentials. The framework measures your typing rhythm (dwell time & flight times) and mouse
+            movement during the login action.
           </p>
 
           <form onsubmit="handleLoginAuth(event)" style="display: flex; flex-direction: column; gap: 12px;">
@@ -460,17 +551,26 @@
             </div>
             <div>
               <label style="font-size: 0.8rem; color: var(--text-muted);">Password</label>
-              <input type="password" id="auth-password" required placeholder="Type password with your natural rhythm...">
-              <div id="auth-typing-live" style="margin-top: 6px; font-size: 0.75rem; color: #94a3b8; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); padding: 5px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.07);">
-                <span>⌨️ <span id="auth-key-count" style="color: #38bdf8; font-weight: 600;">0</span> keys recorded</span>
-                <span>Dwell: <span id="auth-live-dwell" style="color: #38bdf8; font-family: var(--font-mono);">--</span>ms</span>
-                <span>Flight (UD): <span id="auth-live-flight" style="color: #a78bfa; font-family: var(--font-mono);">--</span>ms</span>
+              <input type="password" id="auth-password" required
+                placeholder="Type password with your natural rhythm...">
+              <div id="auth-typing-live"
+                style="margin-top: 6px; font-size: 0.75rem; color: #94a3b8; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); padding: 5px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.07);">
+                <span>⌨️ <span id="auth-key-count" style="color: #38bdf8; font-weight: 600;">0</span> keys
+                  recorded</span>
+                <span>Dwell: <span id="auth-live-dwell"
+                    style="color: #38bdf8; font-family: var(--font-mono);">--</span>ms</span>
+                <span>Flight (UD): <span id="auth-live-flight"
+                    style="color: #a78bfa; font-family: var(--font-mono);">--</span>ms</span>
               </div>
             </div>
             <div style="display: flex; gap: 8px; margin-top: 6px;">
               <button type="submit" class="btn btn-primary" style="flex: 1;">Authenticate User</button>
-              <button type="button" class="btn btn-secondary" id="btn-auth-retry" onclick="resetAuthForm()" style="padding: 0 16px; font-size: 0.82rem; color: #cbd5e1; display: flex; align-items: center; gap: 6px;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              <button type="button" class="btn btn-secondary" id="btn-auth-retry" onclick="resetAuthForm()"
+                style="padding: 0 16px; font-size: 0.82rem; color: #cbd5e1; display: flex; align-items: center; gap: 6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
                 Retry / Clear
               </button>
             </div>
@@ -481,13 +581,16 @@
               TEST SIMULATION SHORTCUTS:
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button class="btn btn-secondary" onclick="simulateTyping('fast')" style="padding: 6px 12px; font-size: 0.75rem;">
+              <button class="btn btn-secondary" onclick="simulateTyping('fast')"
+                style="padding: 6px 12px; font-size: 0.75rem;">
                 Simulate Fast Typist (Genuine Cadence)
               </button>
-              <button class="btn btn-secondary" onclick="simulateTyping('impostor')" style="padding: 6px 12px; font-size: 0.75rem; color: #f59e0b;">
+              <button class="btn btn-secondary" onclick="simulateTyping('impostor')"
+                style="padding: 6px 12px; font-size: 0.75rem; color: #f59e0b;">
                 Simulate Impostor (Slow Cadence)
               </button>
-              <button class="btn btn-secondary" onclick="simulateTyping('bot')" style="padding: 6px 12px; font-size: 0.75rem; color: #f43f5e;">
+              <button class="btn btn-secondary" onclick="simulateTyping('bot')"
+                style="padding: 6px 12px; font-size: 0.75rem; color: #f43f5e;">
                 Simulate Bot / Replay Attack (Zero Dwell)
               </button>
             </div>
@@ -499,35 +602,1597 @@
           <div class="card-header">
             <h2>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                <polyline points="22 4 12 14.01 9 11.01"/>
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
               </svg>
               Access Decision & Anomaly Analysis
             </h2>
           </div>
           <div id="auth-decision-result">
             <p style="color: #64748b; font-size: 0.85rem; padding: 2rem 0; text-align: center;">
-              Awaiting authentication attempt... Type credentials on the left or select a simulation shortcut to evaluate.
+              Awaiting authentication attempt... Type credentials on the left or select a simulation shortcut to
+              evaluate.
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 5: PHASE 5 — Wi-Vi WiFi Motion Sensing (LOCKED / Coming Next) -->
+    <!-- TAB: VISUAL GESTURE STUDIO (Authentication-First UX Redesign) -->
+    <section id="tab-gesture" class="tab-content">
+      <!-- Error & Notice Banner -->
+      <div id="gesture-error-banner"
+        style="display:none; margin-bottom: 1.25rem; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 8px; padding: 12px 18px; color: #fca5a5; font-size: 0.88rem; align-items: center; justify-content: space-between;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span id="gesture-error-message">Webcam permission denied or camera unavailable.</span>
+        </div>
+        <button class="btn btn-secondary" onclick="document.getElementById('gesture-error-banner').style.display='none'"
+          style="padding: 2px 8px; font-size: 0.75rem;">Dismiss</button>
+      </div>
+
+      <!-- SHARED CAMERA VIEWPORT (Relocated into active screen dynamically) -->
+      <div id="gesture-shared-camera-wrapper" style="display:none;">
+        <div class="camera-stage-large" id="gesture-camera-viewport">
+          <!-- Top HUD Strip (Non-Obstructive Zone A) -->
+          <div class="camera-overlay-top">
+            <div id="gesture-camera-hud" class="camera-hud-badge">
+              <span id="gesture-status-dot"
+                style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#94a3b8;"></span>
+              <span id="gesture-hud-text">STANDBY</span>
+            </div>
+
+            <div class="camera-attempt-pill" id="gesture-overlay-attempt-pill">
+              <span id="gesture-overlay-attempt-label">Attempt 1 of 3</span>
+              <div class="attempt-dots" id="gesture-overlay-attempt-dots">
+                <span class="attempt-dot active" id="dot-attempt-1"></span>
+                <span class="attempt-dot" id="dot-attempt-2"></span>
+                <span class="attempt-dot" id="dot-attempt-3"></span>
+              </div>
+            </div>
+
+            <div id="gesture-fps-badge" class="camera-fps-badge">0 FPS</div>
+          </div>
+
+          <!-- Standby Placeholder (Zero Auto-Start) -->
+          <div id="gesture-placeholder" class="camera-placeholder">
+            <div
+              style="width:60px; height:60px; border-radius:50%; background:rgba(255,255,255,0.05); display:flex; align-items:center; justify-content:center; margin-bottom:0.85rem; border:1px solid rgba(255,255,255,0.1);">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.8">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+            </div>
+            <h3 style="font-size:1.05rem; font-weight:700; color:#f8fafc; margin-bottom:0.35rem;">Camera Inactive</h3>
+            <p
+              style="font-size:0.8rem; color:var(--text-muted); max-width:320px; line-height:1.45; margin-bottom:1rem;">
+              Local client-side edge biometric processing. Video is processed in-browser and never saved.
+            </p>
+            <button class="btn btn-primary" type="button" onclick="startStudioCamera()"
+              style="padding:8px 18px; font-size:0.85rem; font-weight:600;">
+              📹 Start Camera
+            </button>
+          </div>
+
+          <video id="gesture-video" class="camera-video" autoplay playsinline muted style="display:none;"></video>
+          <canvas id="gesture-canvas" class="camera-canvas" style="display:none;"></canvas>
+
+          <!-- Bottom Floating Action Pill (Non-Obstructive Zone B) -->
+          <div class="camera-overlay-bottom" id="gesture-camera-overlay-bottom">
+            <div class="camera-instruction-card" id="gesture-instruction-card">
+              <div class="instruction-gesture-icon" id="overlay-gesture-icon">👀</div>
+              <div class="instruction-content">
+                <div class="instruction-step-badge" id="overlay-step-badge">
+                  <span>🎯 PRESET GESTURE</span>
+                  <span id="overlay-step-counter" style="color:var(--text-dim);">• 1 of 1</span>
+                </div>
+                <div class="instruction-gesture-title" id="overlay-gesture-title">Double Blink</div>
+                <div class="instruction-body-text" id="overlay-instruction-text">Blink twice in rapid succession.</div>
+                <div class="instruction-feedback-prompt" id="overlay-feedback-prompt" style="color:var(--accent-cyan);">
+                  ⚡ Perform gesture clearly in front of the camera
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 1: AUTHENTICATION-FIRST INITIAL LANDING VIEW -->
+      <div id="gesture-screen-landing" class="gesture-screen active">
+        <div class="gesture-landing-hero">
+          <div class="landing-badge-pill">
+            <span class="biometric-pulse-dot"></span>
+            <span>BIOMETRIC VISION MODULE</span>
+          </div>
+          <h1 class="gesture-hero-title">VISUAL GESTURE AUTHENTICATION</h1>
+          <p class="gesture-hero-subtitle">Manage and test your visual gesture security signature.</p>
+
+          <div class="landing-identity-bar">
+            <span class="landing-identity-label">Active User:</span>
+            <select id="gesture-active-user-select" class="landing-identity-select"></select>
+          </div>
+        </div>
+
+        <!-- TWO LARGE PROMINENT PRIMARY ACTION CARDS -->
+        <div class="gesture-primary-cards-grid">
+          <!-- CARD 1: ENROLL NEW / UPDATE EXISTING -->
+          <div class="gesture-action-card" id="btn-card-enroll-manage">
+            <div class="action-card-icon-container">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+            </div>
+            <h2 class="action-card-title">ENROLL NEW / UPDATE EXISTING</h2>
+            <p class="action-card-desc">Create your visual gesture signature or securely update an existing one.</p>
+            <button class="btn btn-primary action-card-btn" type="button">
+              Continue
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+
+          <!-- CARD 2: TEST AUTHENTICATION -->
+          <div class="gesture-action-card card-test-auth" id="btn-card-test-auth">
+            <div class="action-card-icon-container">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 8v4" />
+                <circle cx="12" cy="16" r="1" />
+                <path d="M2.05 12a10 10 0 0 1 19.9 0" />
+              </svg>
+            </div>
+            <h2 class="action-card-title">TEST AUTHENTICATION</h2>
+            <p class="action-card-desc">Verify your identity using your previously enrolled visual gesture signature.
+            </p>
+            <button class="btn btn-emerald action-card-btn" type="button">
+              Test Now
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Discreet Diagnostics & Shadow Ledger Accordion -->
+        <div style="max-width: 980px; margin: 0 auto; text-align: center;">
+          <button id="btn-toggle-diagnostics" type="button" class="btn btn-secondary"
+            style="font-size: 0.78rem; padding: 6px 16px; color: var(--text-muted); border-color: rgba(255,255,255,0.08);">
+            <span>🛡️ View Diagnostic Tools & Shadow Ledger</span>
+            <span id="diagnostics-toggle-chevron" style="margin-left: 6px;">▾</span>
+          </button>
+        </div>
+
+        <!-- Tucked Diagnostics Drawer -->
+        <div id="gesture-diagnostics-drawer" style="display:none; max-width: 980px; margin: 1.5rem auto 0 auto;">
+          <div class="card" style="margin-bottom: 1rem;">
+            <div class="card-header">
+              <h2>Real-Time Landmark Telemetry & Detectors</h2>
+              <span class="badge" style="background: rgba(56,189,248,0.1); color: #38bdf8;">100% Client-Side</span>
+            </div>
+            <div class="gesture-status-grid">
+              <div class="gesture-detector-card" id="detector-card-DOUBLE_BLINK">
+                <div>
+                  <div style="font-size:0.82rem; font-weight:600; color:#f8fafc;">👀 DOUBLE_BLINK</div>
+                  <div style="font-size:0.7rem; color:var(--text-dim);">Two consecutive blinks (Δt ≤ 650ms)</div>
+                </div>
+                <span class="badge" id="badge-DOUBLE_BLINK"
+                  style="background:rgba(255,255,255,0.06); color:#94a3b8; font-size:0.68rem;">IDLE</span>
+              </div>
+              <div class="gesture-detector-card" id="detector-card-TRIPLE_BLINK">
+                <div>
+                  <div style="font-size:0.82rem; font-weight:600; color:#f8fafc;">⚡ TRIPLE_BLINK</div>
+                  <div style="font-size:0.7rem; color:var(--text-dim);">Three consecutive blinks (Δt ≤ 650ms)</div>
+                </div>
+                <span class="badge" id="badge-TRIPLE_BLINK"
+                  style="background:rgba(255,255,255,0.06); color:#94a3b8; font-size:0.68rem;">IDLE</span>
+              </div>
+              <div class="gesture-detector-card" id="detector-card-INDEX_FINGER_RAISED">
+                <div>
+                  <div style="font-size:0.82rem; font-weight:600; color:#f8fafc;">☝️ INDEX_FINGER_RAISED</div>
+                  <div style="font-size:0.7rem; color:var(--text-dim);">Index extended, other fingers folded (≥320ms)
+                  </div>
+                </div>
+                <span class="badge" id="badge-INDEX_FINGER_RAISED"
+                  style="background:rgba(255,255,255,0.06); color:#94a3b8; font-size:0.68rem;">IDLE</span>
+              </div>
+              <div class="gesture-detector-card" id="detector-card-OPEN_PALM">
+                <div>
+                  <div style="font-size:0.82rem; font-weight:600; color:#f8fafc;">🖐️ OPEN_PALM</div>
+                  <div style="font-size:0.7rem; color:var(--text-dim);">All 5 fingers extended and spread (≥320ms)</div>
+                </div>
+                <span class="badge" id="badge-OPEN_PALM"
+                  style="background:rgba(255,255,255,0.06); color:#94a3b8; font-size:0.68rem;">IDLE</span>
+              </div>
+            </div>
+
+            <div
+              style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 10px; font-family: var(--font-mono); font-size: 0.75rem; background: rgba(0,0,0,0.3); padding: 10px 14px; border-radius: 6px;">
+              <div>
+                <span style="color:var(--text-dim); display:block; font-size:0.68rem;">Eye Openness (EAR):</span>
+                <span id="telemetry-ear" style="color:#38bdf8; font-weight:600;">--</span>
+              </div>
+              <div>
+                <span style="color:var(--text-dim); display:block; font-size:0.68rem;">Eye State:</span>
+                <span id="telemetry-eye-state" style="color:#a78bfa; font-weight:600;">OPEN</span>
+              </div>
+              <div>
+                <span style="color:var(--text-dim); display:block; font-size:0.68rem;">Hand Detected:</span>
+                <span id="telemetry-hand-presence" style="color:#34d399; font-weight:600;">None</span>
+              </div>
+              <div>
+                <span style="color:var(--text-dim); display:block; font-size:0.68rem;">Candidate Pose:</span>
+                <span id="telemetry-candidate-pose" style="color:#fbbf24; font-weight:600;">None</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Visual Gesture Shadow Verification Ledger</h2>
+              <button class="btn btn-secondary" onclick="loadVisualGestureLogs()"
+                style="padding: 4px 10px; font-size: 0.75rem;">Refresh Logs</button>
+            </div>
+            <div style="overflow-x: auto;">
+              <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
+                <thead>
+                  <tr
+                    style="border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">
+                    <th style="padding: 8px;">Time</th>
+                    <th style="padding: 8px;">Claimed User</th>
+                    <th style="padding: 8px;">Signature</th>
+                    <th style="padding: 8px;">Attempted Tokens</th>
+                    <th style="padding: 8px;">Result</th>
+                    <th style="padding: 8px;">Match %</th>
+                    <th style="padding: 8px;">Timing %</th>
+                    <th style="padding: 8px;">Explanation</th>
+                  </tr>
+                </thead>
+                <tbody id="gesture-logs-tbody">
+                  <tr>
+                    <td colspan="8" style="padding: 20px; text-align: center; color: var(--text-dim);">
+                      No visual gesture shadow verifications recorded yet.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 2: ENROLLMENT CHOICE SCREEN -->
+      <div id="gesture-screen-enroll-choice" class="gesture-screen">
+        <div class="gesture-screen-container">
+          <div class="gesture-screen-header">
+            <button class="btn-nav-back" id="btn-back-to-landing-from-choice" type="button">
+              ← Back to Main Menu
+            </button>
+            <h1 class="gesture-screen-title">Signature Management</h1>
+            <p class="gesture-screen-subtitle">Choose whether to enroll a new signature from scratch or securely update
+              an existing one.</p>
+          </div>
+
+          <div class="gesture-choice-grid">
+            <!-- Choice 1: Create New Signature -->
+            <div class="gesture-choice-card" id="btn-choice-create-new">
+              <div class="choice-card-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </div>
+              <h3 class="choice-card-title">Create New Signature</h3>
+              <p class="choice-card-desc">Design a new gesture sequence containing 2–5 gestures and calibrate it with
+                three successful attempts.</p>
+              <button class="btn btn-primary" type="button" style="width: 100%;">
+                Create New Signature →
+              </button>
+            </div>
+
+            <!-- Choice 2: Update Existing Signature -->
+            <div class="gesture-choice-card" id="btn-choice-update-existing">
+              <div class="choice-card-icon" style="background: rgba(192, 132, 252, 0.1); color: #c084fc;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
+                </svg>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.5rem;">
+                <h3 class="choice-card-title" style="margin-bottom:0;">Update Existing Signature</h3>
+                <span class="badge"
+                  style="background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); font-size:0.65rem;">
+                  AUTH REQUIRED
+                </span>
+              </div>
+              <p class="choice-card-desc">Modify an existing signature. Requires you to authenticate with your current
+                signature before updates are permitted.</p>
+              <button class="btn btn-secondary" type="button"
+                style="width: 100%; border-color: rgba(192, 132, 252, 0.4); color: #c084fc;">
+                Authenticate & Update →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 3: CREATE NEW SIGNATURE WIZARD -->
+      <div id="gesture-screen-create-new" class="gesture-screen">
+        <div class="gesture-screen-container">
+          <div class="gesture-screen-header">
+            <button class="btn-nav-back" id="btn-back-to-choice-from-create" type="button">
+              ← Back to Options
+            </button>
+            <h1 class="gesture-screen-title">Create New Visual Gesture Signature</h1>
+            <p class="gesture-screen-subtitle">Build a sequence of 2–5 gestures, start your camera, and complete 3
+              calibration attempts.</p>
+          </div>
+
+          <div class="biometric-workbench-grid">
+            <!-- Left: Sequence Builder -->
+            <div class="card">
+              <div class="card-header">
+                <h2>1. Configure Signature Sequence</h2>
+              </div>
+
+              <div style="margin-bottom: 1rem;">
+                <label class="biometric-label">Signature Name</label>
+                <input type="text" id="create-sig-name" placeholder="e.g. Primary Facial Signature"
+                  class="biometric-input" value="Default Security Gesture" />
+              </div>
+
+              <!-- Mode Toggle Tabs -->
+              <div class="gesture-mode-tabs">
+                <button class="gesture-mode-btn active" id="create-btn-mode-preset" type="button">
+                  <span>🎯</span> Preset Patterns
+                </button>
+                <button class="gesture-mode-btn" id="create-btn-mode-custom" type="button">
+                  <span>⚙️</span> Custom Builder (2–5)
+                </button>
+              </div>
+
+              <!-- Preset View -->
+              <div id="create-view-preset" style="margin-bottom: 1rem;">
+                <label
+                  style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600;">Select
+                  Preset Gesture (Single Gesture Signature)</label>
+                <div class="preset-gesture-grid" id="create-preset-grid">
+                  <div class="preset-gesture-card selected" data-token="DOUBLE_BLINK" data-name="Double Blink Signature"
+                    tabindex="0" role="button" aria-pressed="true">
+                    <div class="preset-card-icon">👀</div>
+                    <div class="preset-card-info">
+                      <div class="preset-card-title">Double Blink</div>
+                      <div class="preset-card-instruction">Blink twice.</div>
+                    </div>
+                    <span class="preset-card-badge">Selected</span>
+                  </div>
+
+                  <div class="preset-gesture-card" data-token="TRIPLE_BLINK" data-name="Triple Blink Signature"
+                    tabindex="0" role="button" aria-pressed="false">
+                    <div class="preset-card-icon">⚡</div>
+                    <div class="preset-card-info">
+                      <div class="preset-card-title">Triple Blink</div>
+                      <div class="preset-card-instruction">Blink three times.</div>
+                    </div>
+                    <span class="preset-card-badge">Selected</span>
+                  </div>
+
+                  <div class="preset-gesture-card" data-token="OPEN_PALM" data-name="Open Palm Signature" tabindex="0"
+                    role="button" aria-pressed="false">
+                    <div class="preset-card-icon">🖐️</div>
+                    <div class="preset-card-info">
+                      <div class="preset-card-title">Open Palm</div>
+                      <div class="preset-card-instruction">Show an open palm.</div>
+                    </div>
+                    <span class="preset-card-badge">Selected</span>
+                  </div>
+
+                  <div class="preset-gesture-card" data-token="INDEX_FINGER_RAISED" data-name="Index Finger Signature"
+                    tabindex="0" role="button" aria-pressed="false">
+                    <div class="preset-card-icon">☝️</div>
+                    <div class="preset-card-info">
+                      <div class="preset-card-title">Index Finger Raised</div>
+                      <div class="preset-card-instruction">Raise the index finger.</div>
+                    </div>
+                    <span class="preset-card-badge">Selected</span>
+                  </div>
+                </div>
+                <div id="create-preset-desc" style="font-size:0.75rem; color:var(--text-dim); line-height:1.4;">
+                  Blink twice.
+                </div>
+              </div>
+
+              <!-- Custom View -->
+              <div id="create-view-custom" style="display:none; margin-bottom: 1rem;">
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:6px; font-weight:600;">Add Gesture
+                  Token:</div>
+                <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px;">
+                  <button class="btn btn-secondary create-btn-add-token" data-token="DOUBLE_BLINK" type="button"
+                    style="font-size:0.75rem; padding:6px;">+ 👀 Double Blink</button>
+                  <button class="btn btn-secondary create-btn-add-token" data-token="TRIPLE_BLINK" type="button"
+                    style="font-size:0.75rem; padding:6px;">+ ⚡ Triple Blink</button>
+                  <button class="btn btn-secondary create-btn-add-token" data-token="INDEX_FINGER_RAISED" type="button"
+                    style="font-size:0.75rem; padding:6px;">+ ☝️ Index Raised</button>
+                  <button class="btn btn-secondary create-btn-add-token" data-token="OPEN_PALM" type="button"
+                    style="font-size:0.75rem; padding:6px;">+ 🖐️ Open Palm</button>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                  <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">Your Custom
+                    Sequence:</span>
+                  <span id="create-custom-counter"
+                    style="font-size:0.7rem; color:var(--text-dim); font-family:var(--font-mono);">0 / 5</span>
+                </div>
+                <div class="gesture-sequence-builder" id="create-custom-chips">
+                  <span style="color:var(--text-dim); font-size:0.78rem;">Click buttons above to add 2 to 5
+                    gestures.</span>
+                </div>
+              </div>
+
+              <!-- Target Sequence Preview Chips -->
+              <div
+                style="background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:6px; padding:10px 12px;">
+                <div
+                  style="font-size:0.72rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:6px; font-weight:600;">
+                  Target Sequence to Execute
+                </div>
+                <div id="create-preview-chips" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;"></div>
+              </div>
+            </div>
+
+            <!-- Right: Camera & 3-Attempt Calibration -->
+            <div class="card">
+              <div class="card-header">
+                <h2>2. Webcam Calibration (3 Attempts)</h2>
+                <span id="create-stepper-badge" class="badge"
+                  style="background:rgba(56, 189, 248, 0.15); color:#38bdf8;">0 / 3 Complete</span>
+              </div>
+
+              <!-- Camera Mount Mount-Point -->
+              <div id="camera-mount-create"></div>
+
+              <!-- Camera Controls -->
+              <div style="display:flex; gap:10px; margin-bottom:1.25rem;">
+                <button id="btn-create-cam-start" class="btn btn-primary" type="button" style="flex:1;">
+                  Start Camera
+                </button>
+                <button id="btn-create-cam-stop" class="btn btn-secondary" type="button" style="flex:1;" disabled>
+                  Stop Camera
+                </button>
+              </div>
+
+              <!-- 3-Attempt Stepper -->
+              <div class="gesture-stepper">
+                <div class="gesture-step-item" id="create-step-1">
+                  <div class="gesture-step-circle">1</div>
+                  <span class="gesture-step-label">Attempt 1</span>
+                </div>
+                <div class="gesture-step-item" id="create-step-2">
+                  <div class="gesture-step-circle">2</div>
+                  <span class="gesture-step-label">Attempt 2</span>
+                </div>
+                <div class="gesture-step-item" id="create-step-3">
+                  <div class="gesture-step-circle">3</div>
+                  <span class="gesture-step-label">Attempt 3</span>
+                </div>
+              </div>
+
+              <!-- Live Track Nodes -->
+              <div class="gesture-live-tracker" id="create-live-track">
+                <span style="color:var(--text-dim); font-size:0.75rem;">Awaiting enrollment start...</span>
+              </div>
+
+              <!-- Live Instructions Guidance -->
+              <div id="create-live-guidance"
+                style="font-size:0.82rem; color:#94a3b8; margin-bottom:12px; line-height:1.5; min-height:40px; display:flex; align-items:center;">
+                Start your camera and click <strong>Begin 3-Attempt Enrollment</strong> when you are positioned.
+              </div>
+
+              <!-- Action Buttons -->
+              <div style="display:flex; gap:10px;">
+                <button class="btn btn-primary" id="btn-create-start-enrollment" type="button" style="flex:1;">
+                  Begin 3-Attempt Enrollment
+                </button>
+                <button class="btn btn-secondary" id="btn-create-cancel-enrollment" type="button" style="flex:1;"
+                  disabled>
+                  Cancel / Reset
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 4: UPDATE SELECT (Step 1: Choose Signature to Update) -->
+      <div id="gesture-screen-update-select" class="gesture-screen">
+        <div class="gesture-screen-container">
+          <div class="gesture-screen-header">
+            <button class="btn-nav-back" id="btn-back-to-choice-from-update-select" type="button">
+              ← Back to Options
+            </button>
+            <h1 class="gesture-screen-title">Update Signature — Step 1: Select Signature</h1>
+            <p class="gesture-screen-subtitle">Choose which enrolled signature you wish to modify. You must authenticate
+              with it in the next step.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Enrolled Signatures for Current Identity</h2>
+              <button class="btn btn-secondary" id="btn-refresh-update-templates" type="button"
+                style="padding:4px 10px; font-size:0.75rem;">Refresh</button>
+            </div>
+            <div id="update-signatures-list" style="display:flex; flex-direction:column; gap:12px; padding: 0.5rem 0;">
+              <div style="text-align:center; color:var(--text-dim); font-size:0.85rem; padding:2rem 0;">
+                Loading enrolled signatures...
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 5: UPDATE VERIFY (Step 2: Mandatory Biometric Authentication) -->
+      <div id="gesture-screen-update-verify" class="gesture-screen">
+        <div class="gesture-screen-container">
+          <div class="gesture-screen-header">
+            <button class="btn-nav-back" id="btn-back-to-update-select-from-verify" type="button">
+              ← Cancel & Choose Different Signature
+            </button>
+            <h1 class="gesture-screen-title">Step 2: Authenticate Current Signature</h1>
+            <p class="gesture-screen-subtitle">Before updating or replacing this signature, you must prove ownership by
+              executing it in front of the camera.</p>
+          </div>
+
+          <div class="security-lock-banner">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <div>
+              <strong>Update Security Gate Active:</strong> Performing your enrolled signature is required.
+              Modifications remain locked until a <code>MATCH</code> is confirmed.
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: 1.5rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
+              <div>
+                <span style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase;">Signature to
+                  Verify:</span>
+                <h3 id="update-verify-target-name" style="font-size:1.15rem; color:#f8fafc; font-weight:700;">--</h3>
+              </div>
+              <span id="update-verify-status-badge" class="badge"
+                style="background:rgba(255,255,255,0.08); color:#94a3b8;">AWAITING START</span>
+            </div>
+
+            <!-- Target Sequence Preview Chips -->
+            <div
+              style="background:rgba(0,0,0,0.3); border:1px solid var(--border-subtle); border-radius:6px; padding:10px 14px; margin-bottom: 1rem;">
+              <span
+                style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Required
+                Sequence Order:</span>
+              <div id="update-verify-sequence-chips" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              </div>
+            </div>
+
+            <!-- Camera Mount Mount-Point -->
+            <div id="camera-mount-update-verify"></div>
+
+            <!-- Camera Controls -->
+            <div style="display:flex; gap:10px; margin-bottom:1.25rem;">
+              <button id="btn-update-verify-cam-start" class="btn btn-primary" type="button" style="flex:1;">
+                Start Camera
+              </button>
+              <button id="btn-update-verify-cam-stop" class="btn btn-secondary" type="button" style="flex:1;" disabled>
+                Stop Camera
+              </button>
+            </div>
+
+            <!-- Live Verification Tracker -->
+            <div class="gesture-live-tracker" id="update-verify-live-track">
+              <span style="color:var(--text-dim); font-size:0.75rem;">Awaiting verification session...</span>
+            </div>
+
+            <!-- Guidance & Feedback -->
+            <div id="update-verify-guidance"
+              style="font-size:0.82rem; color:#94a3b8; margin-bottom:12px; line-height:1.5; min-height:40px; display:flex; align-items:center;">
+              Start camera, then click <strong>Begin Verification</strong> to execute your current signature.
+            </div>
+
+            <div style="display:flex; gap:10px;">
+              <button class="btn btn-primary" id="btn-update-verify-start" type="button" style="flex:1;">
+                Begin Verification
+              </button>
+              <button class="btn btn-secondary" id="btn-update-verify-cancel" type="button" style="flex:1;" disabled>
+                Cancel
+              </button>
+            </div>
+
+            <!-- Result Box -->
+            <div id="update-verify-result-box" style="display:none;" class="verification-result-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-weight:700; font-size:0.95rem;" id="update-verify-result-title">Result</span>
+                <span class="badge" id="update-verify-result-badge">--</span>
+              </div>
+              <p id="update-verify-result-explanation"
+                style="font-size:0.85rem; line-height:1.5; margin-bottom:12px; color:#f8fafc;"></p>
+
+              <div id="update-verify-success-actions" style="display:none; margin-top: 10px;">
+                <button class="btn btn-emerald" id="btn-proceed-to-modify" type="button"
+                  style="width: 100%; padding: 12px; font-size: 0.95rem; font-weight:700;">
+                  Unlock & Modify Signature Now →
+                </button>
+              </div>
+
+              <div id="update-verify-failure-actions" style="display:none; margin-top: 10px;">
+                <button class="btn btn-secondary" id="btn-update-verify-retry" type="button"
+                  style="width: 100%; padding: 10px; font-size: 0.88rem; color:#f87171; border-color: rgba(239,68,68,0.4);">
+                  Retry Verification Attempt
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 6: UPDATE ENROLL (Step 3: Modify & Calibrate Replacement) -->
+      <div id="gesture-screen-update-enroll" class="gesture-screen">
+        <div class="gesture-screen-container">
+          <div class="gesture-screen-header">
+            <button class="btn-nav-back" id="btn-back-to-choice-from-modify" type="button">
+              ← Cancel Update
+            </button>
+            <h1 class="gesture-screen-title">Step 3: Modify & Calibrate Signature</h1>
+            <p class="gesture-screen-subtitle">Identity authenticated! You are now authorized to configure your
+              replacement signature and complete 3 calibration attempts.</p>
+          </div>
+
+          <div class="security-auth-banner">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+            <div>
+              <strong>Authorized:</strong> Single-use update authorization token active. When saved, the new signature
+              replaces the old template and invalidates the token.
+            </div>
+          </div>
+
+          <div class="biometric-workbench-grid">
+            <!-- Left: Modify Sequence -->
+            <div class="card">
+              <div class="card-header">
+                <h2>1. New Signature Configuration</h2>
+              </div>
+
+              <div style="margin-bottom: 1rem;">
+                <label class="biometric-label">Updated Signature Name</label>
+                <input type="text" id="modify-sig-name" class="biometric-input" />
+              </div>
+
+              <!-- Mode Toggle Tabs -->
+              <div class="gesture-mode-tabs">
+                <button class="gesture-mode-btn active" id="modify-btn-mode-preset" type="button">
+                  <span>🎯</span> Preset Patterns
+                </button>
+                <button class="gesture-mode-btn" id="modify-btn-mode-custom" type="button">
+                  <span>⚙️</span> Custom Builder (2–5)
+                </button>
+              </div>
+
+              <!-- Preset View -->
+              <div id="modify-view-preset" style="margin-bottom: 1rem;">
+                <label
+                  style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600;">Select
+                  Preset Gesture (Single Gesture Signature)</label>
+                <div class="preset-gesture-grid" id="modify-preset-grid">
+                  <div class="preset-gesture-card selected" data-token="DOUBLE_BLINK" data-name="Double Blink Signature"
+                    tabindex="0" role="button" aria-pressed="true">
+                    <div class="preset-card-icon">👀</div>
+                    <div class="preset-card-info">
+                      <div class="preset-card-title">Double Blink</div>
+                      <div class="preset-card-instruction">Blink twice.</div>
+                    </div>
+                    <span class="preset-card-badge">Selected</span>
+                  </div>
+
+                  <div class="preset-gesture-card" data-token="TRIPLE_BLINK" data-name="Triple Blink Signature"
+                    tabindex="0" role="button" aria-pressed="false">
+                    <div class="preset-card-icon">⚡</div>
+                    <div class="preset-card-info">
+                      <div class="preset-card-title">Triple Blink</div>
+                      <div class="preset-card-instruction">Blink three times.</div>
+                    </div>
+                    <span class="preset-card-badge">Selected</span>
+                  </div>
+
+                  <div class="preset-gesture-card" data-token="OPEN_PALM" data-name="Open Palm Signature" tabindex="0"
+                    role="button" aria-pressed="false">
+                    <div class="preset-card-icon">🖐️</div>
+                    <div class="preset-card-info">
+                      <div class="preset-card-title">Open Palm</div>
+                      <div class="preset-card-instruction">Show an open palm.</div>
+                    </div>
+                    <span class="preset-card-badge">Selected</span>
+                  </div>
+
+                  <div class="preset-gesture-card" data-token="INDEX_FINGER_RAISED" data-name="Index Finger Signature"
+                    tabindex="0" role="button" aria-pressed="false">
+                    <div class="preset-card-icon">☝️</div>
+                    <div class="preset-card-info">
+                      <div class="preset-card-title">Index Finger Raised</div>
+                      <div class="preset-card-instruction">Raise the index finger.</div>
+                    </div>
+                    <span class="preset-card-badge">Selected</span>
+                  </div>
+                </div>
+                <div id="modify-preset-desc" style="font-size:0.75rem; color:var(--text-dim); line-height:1.4;">
+                  Blink twice.
+                </div>
+              </div>
+
+              <!-- Custom View -->
+              <div id="modify-view-custom" style="display:none; margin-bottom: 1rem;">
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:6px; font-weight:600;">Add Gesture
+                  Token:</div>
+                <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px;">
+                  <button class="btn btn-secondary modify-btn-add-token" data-token="DOUBLE_BLINK" type="button"
+                    style="font-size:0.75rem; padding:6px;">+ 👀 Double Blink</button>
+                  <button class="btn btn-secondary modify-btn-add-token" data-token="TRIPLE_BLINK" type="button"
+                    style="font-size:0.75rem; padding:6px;">+ ⚡ Triple Blink</button>
+                  <button class="btn btn-secondary modify-btn-add-token" data-token="INDEX_FINGER_RAISED" type="button"
+                    style="font-size:0.75rem; padding:6px;">+ ☝️ Index Raised</button>
+                  <button class="btn btn-secondary modify-btn-add-token" data-token="OPEN_PALM" type="button"
+                    style="font-size:0.75rem; padding:6px;">+ 🖐️ Open Palm</button>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                  <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">Your Custom
+                    Sequence:</span>
+                  <span id="modify-custom-counter"
+                    style="font-size:0.7rem; color:var(--text-dim); font-family:var(--font-mono);">0 / 5</span>
+                </div>
+                <div class="gesture-sequence-builder" id="modify-custom-chips">
+                  <span style="color:var(--text-dim); font-size:0.78rem;">Click buttons above to add 2 to 5
+                    gestures.</span>
+                </div>
+              </div>
+
+              <!-- Target Sequence Preview Chips -->
+              <div
+                style="background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:6px; padding:10px 12px;">
+                <div
+                  style="font-size:0.72rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:6px; font-weight:600;">
+                  New Target Sequence to Calibrate
+                </div>
+                <div id="modify-preview-chips" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;"></div>
+              </div>
+            </div>
+
+            <!-- Right: 3-Attempt Calibration -->
+            <div class="card">
+              <div class="card-header">
+                <h2>2. Recalibration (3 Attempts)</h2>
+                <span id="modify-stepper-badge" class="badge"
+                  style="background:rgba(56, 189, 248, 0.15); color:#38bdf8;">0 / 3 Complete</span>
+              </div>
+
+              <!-- Camera Mount Mount-Point -->
+              <div id="camera-mount-modify"></div>
+
+              <!-- Camera Controls -->
+              <div style="display:flex; gap:10px; margin-bottom:1.25rem;">
+                <button id="btn-modify-cam-start" class="btn btn-primary" type="button" style="flex:1;">
+                  Start Camera
+                </button>
+                <button id="btn-modify-cam-stop" class="btn btn-secondary" type="button" style="flex:1;" disabled>
+                  Stop Camera
+                </button>
+              </div>
+
+              <!-- 3-Attempt Stepper -->
+              <div class="gesture-stepper">
+                <div class="gesture-step-item" id="modify-step-1">
+                  <div class="gesture-step-circle">1</div>
+                  <span class="gesture-step-label">Attempt 1</span>
+                </div>
+                <div class="gesture-step-item" id="modify-step-2">
+                  <div class="gesture-step-circle">2</div>
+                  <span class="gesture-step-label">Attempt 2</span>
+                </div>
+                <div class="gesture-step-item" id="modify-step-3">
+                  <div class="gesture-step-circle">3</div>
+                  <span class="gesture-step-label">Attempt 3</span>
+                </div>
+              </div>
+
+              <!-- Live Track Nodes -->
+              <div class="gesture-live-tracker" id="modify-live-track">
+                <span style="color:var(--text-dim); font-size:0.75rem;">Awaiting recalibration start...</span>
+              </div>
+
+              <!-- Live Guidance -->
+              <div id="modify-live-guidance"
+                style="font-size:0.82rem; color:#94a3b8; margin-bottom:12px; line-height:1.5; min-height:40px; display:flex; align-items:center;">
+                Start your camera and click <strong>Begin 3-Attempt Recalibration</strong>.
+              </div>
+
+              <!-- Action Buttons -->
+              <div style="display:flex; gap:10px;">
+                <button class="btn btn-primary" id="btn-modify-start-enrollment" type="button" style="flex:1;">
+                  Begin 3-Attempt Recalibration
+                </button>
+                <button class="btn btn-secondary" id="btn-modify-cancel-enrollment" type="button" style="flex:1;"
+                  disabled>
+                  Cancel / Reset
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 7: TEST AUTHENTICATION SCREEN -->
+      <div id="gesture-screen-test-auth" class="gesture-screen">
+        <div class="gesture-screen-container">
+          <div class="gesture-screen-header">
+            <button class="btn-nav-back" id="btn-back-to-landing-from-test" type="button">
+              ← Back to Main Menu
+            </button>
+            <h1 class="gesture-screen-title">Test Visual Gesture Authentication</h1>
+            <p class="gesture-screen-subtitle">Verify your identity against your enrolled visual gesture signature in
+              real time.</p>
+          </div>
+
+          <div class="card" style="margin-bottom: 1.5rem;">
+            <!-- Select Signature to Test -->
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom: 1.25rem;">
+              <div>
+                <label class="biometric-label">Enrolled Signature to Test</label>
+                <select id="test-auth-signature-select" class="biometric-select">
+                  <option value="">Loading signatures...</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600;">Operating
+                  Mode</label>
+                <div
+                  style="background:rgba(52, 211, 153, 0.08); border:1px solid rgba(52, 211, 153, 0.25); border-radius:6px; padding:8px 12px; font-size:0.8rem; color:#34d399; display:flex; align-items:center; gap:8px;">
+                  <span class="biometric-pulse-dot" style="background:#34d399; box-shadow:0 0 8px #34d399;"></span>
+                  <span>Shadow Biometric Verifier (Non-Blocking)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Expected Sequence Preview -->
+            <div
+              style="background:rgba(0,0,0,0.3); border:1px solid var(--border-subtle); border-radius:6px; padding:10px 14px; margin-bottom: 1rem;">
+              <span
+                style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Expected
+                Gesture Sequence:</span>
+              <div id="test-target-sequence-preview" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <span style="color:var(--text-dim); font-size:0.8rem;">Select a signature above to preview its
+                  gestures.</span>
+              </div>
+            </div>
+
+            <!-- Camera Mount Mount-Point -->
+            <div id="camera-mount-test"></div>
+
+            <!-- Unified Verification Action Bar -->
+            <div style="display:flex; gap:10px; margin-bottom:1.25rem; align-items:center;">
+              <button id="btn-test-cam-start" class="btn btn-primary" type="button"
+                style="flex:1; padding:11px 18px; font-weight:600; font-size:0.9rem;">
+                📹 Start Camera & Verify
+              </button>
+              <button id="btn-test-cam-stop" class="btn btn-secondary" type="button"
+                style="flex:1; padding:11px 18px; font-size:0.9rem;" disabled>
+                ⏹ Stop Camera
+              </button>
+              <button id="btn-test-retry" class="btn btn-emerald" type="button"
+                style="display:none; flex:1; padding:11px 18px; font-weight:600; font-size:0.9rem;">
+                🔄 Try Again
+              </button>
+            </div>
+
+            <!-- Live Verification Tracker -->
+            <div class="gesture-live-tracker" id="test-live-track">
+              <span style="color:var(--text-dim); font-size:0.75rem;">Awaiting camera start...</span>
+            </div>
+
+            <!-- Live Guidance Prompt -->
+            <div id="test-live-guidance"
+              style="font-size:0.82rem; color:#94a3b8; margin-bottom:12px; line-height:1.5; min-height:40px; display:flex; align-items:center;">
+              Select an enrolled signature and click <strong>Start Camera & Verify</strong>. Verification will begin
+              automatically when the camera is ready.
+            </div>
+
+            <!-- Verification Result Card (Dynamic Output) -->
+            <div id="test-verification-result-container" style="display:none;" class="verification-result-box">
+              <div id="test-verify-result-header"
+                style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+                <div id="test-verify-result-icon"
+                  style="width:44px; height:44px; border-radius:50%; background:rgba(16, 185, 129, 0.2); border:2px solid #10b981; display:flex; align-items:center; justify-content:center; color:#34d399; font-size:1.4rem; flex-shrink:0;">
+                  ✓
+                </div>
+                <div style="flex:1;">
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="badge" id="test-verify-result-badge"
+                      style="font-size:0.8rem; font-weight:800; letter-spacing:0.06em; padding:2px 8px;">
+                      ACCESS GRANTED
+                    </span>
+                    <span id="test-verify-result-status-tag" style="font-size:0.75rem; color:#94a3b8;">Identity
+                      Verified</span>
+                  </div>
+                  <div style="font-size:1.15rem; font-weight:700; color:#f8fafc; margin-top:3px;"
+                    id="test-verify-result-title">
+                    Identity Confirmed
+                  </div>
+                </div>
+              </div>
+              <div id="test-verify-result-explanation"
+                style="font-size:0.85rem; line-height:1.5; color:#f8fafc; margin-bottom:12px;">
+                Explanation message here...
+              </div>
+              <div
+                style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; font-family:var(--font-mono); font-size:0.75rem; background:rgba(0,0,0,0.25); padding:10px; border-radius:6px; margin-bottom:10px;">
+                <div>
+                  <span style="color:var(--text-muted); display:block; font-size:0.65rem;">Match Score:</span>
+                  <span id="test-metric-match-score" style="color:#38bdf8; font-weight:700;">--</span>
+                </div>
+                <div>
+                  <span style="color:var(--text-muted); display:block; font-size:0.65rem;">Timing Score:</span>
+                  <span id="test-metric-timing-score" style="color:#c084fc; font-weight:700;">--</span>
+                </div>
+                <div>
+                  <span style="color:var(--text-muted); display:block; font-size:0.65rem;">Mean Interval Δ:</span>
+                  <span id="test-metric-interval-delta" style="color:#34d399; font-weight:700;">--</span>
+                </div>
+              </div>
+              <div
+                style="font-size:0.72rem; color:var(--text-dim); border-top:1px solid rgba(255,255,255,0.06); padding-top:8px;">
+                🛡️ <strong>Safety Disclaimer:</strong> Visual gesture matching operates strictly as an experimental
+                shadow behavioral signature. Existing keystroke anomaly detection remains the sole authentication
+                authority.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: EXPERIMENTAL FACE VERIFICATION STUDIO (EXP F) -->
+    <section id="tab-face" class="tab-content">
+      <!-- Face Studio Header & Controls -->
+      <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.85) 100%); border-color: rgba(56,189,248,0.25);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+              <span class="badge" style="background:rgba(56,189,248,0.15); color:#38bdf8; border-color:rgba(56,189,248,0.3); font-weight:700;">EXP F</span>
+              <h2 style="font-size:1.35rem; font-weight:700; color:#f8fafc; margin:0;">Experimental Face Verification Studio</h2>
+            </div>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin:0;">
+              Biometric InceptionResnetV1-VGGFace2 Face Embedding Engine &middot; Running in <strong>Zero-Authority Shadow Mode</strong>
+            </p>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <label for="face-active-user-select" style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em; font-weight:600;">Active User:</label>
+              <select id="face-active-user-select" class="form-control" style="width:200px; padding:6px 10px; font-size:0.82rem; background:rgba(15,23,42,0.8); border-color:rgba(255,255,255,0.15);">
+                <option value="">Loading users...</option>
+              </select>
+            </div>
+            <span class="badge" id="face-model-status-badge" style="background:rgba(34,197,94,0.12); color:#4ade80; border-color:rgba(34,197,94,0.3); font-size:0.72rem;">
+              VGGFace2 Pretrained Active
+            </span>
+          </div>
+        </div>
+
+        <!-- Face Studio Sub-Navigation -->
+        <div class="face-subnav-bar" style="display:flex; gap:8px; margin-top:1.25rem; border-top:1px solid rgba(255,255,255,0.08); padding-top:1rem; flex-wrap:wrap;">
+          <button type="button" class="face-subnav-btn active" data-subtab="face-subtab-enroll">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Face Enrollment
+          </button>
+          <button type="button" class="face-subnav-btn" data-subtab="face-subtab-verify">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+            Verification Testing
+          </button>
+          <button type="button" class="face-subnav-btn" data-subtab="face-subtab-template">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Template Status
+          </button>
+          <button type="button" class="face-subnav-btn" data-subtab="face-subtab-logs">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Shadow Logs
+          </button>
+          <button type="button" class="face-subnav-btn" data-subtab="face-subtab-privacy">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Privacy &amp; Experimental Scope
+          </button>
+        </div>
+      </div>
+
+      <!-- SUBTAB 1: FACE ENROLLMENT -->
+      <div id="face-subtab-enroll" class="face-subtab-panel active">
+        <div class="face-enroll-grid">
+          <!-- Left: Primary Camera Preview & Biometric Scanner -->
+          <div class="card face-enroll-camera-card">
+            <div class="face-enroll-header">
+              <div>
+                <h3 style="font-size:1.05rem; font-weight:600; color:#f8fafc; margin:0;">Live Enrollment Camera</h3>
+                <p id="face-enroll-positioning-hint" class="face-enroll-subtitle" style="color:#e2e8f0; font-weight:500;">
+                  Step 1 of 3 &mdash; FRONT: Look directly at the camera.
+                </p>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span id="face-enroll-progress-pill" class="face-enroll-progress-pill">Sample 1 of 3</span>
+                <span id="face-enroll-camera-badge" class="badge" style="font-size:0.7rem; color:var(--text-muted); border-color:rgba(255,255,255,0.1);">CAMERA IDLE</span>
+              </div>
+            </div>
+
+            <!-- Multi-Angle Progress Indicator: Front -> Left -> Right -->
+            <div class="face-enroll-angle-stepper" id="face-enroll-angle-stepper">
+              <div class="face-angle-step active" id="face-enroll-angle-step-1">
+                <span class="face-angle-dot">1</span>
+                <span>Front (0&deg;)</span>
+              </div>
+              <div class="face-angle-line" id="face-enroll-angle-line-1"></div>
+              <div class="face-angle-step" id="face-enroll-angle-step-2">
+                <span class="face-angle-dot">2</span>
+                <span>Left (15&ndash;20&deg;)</span>
+              </div>
+              <div class="face-angle-line" id="face-enroll-angle-line-2"></div>
+              <div class="face-angle-step" id="face-enroll-angle-step-3">
+                <span class="face-angle-dot">3</span>
+                <span>Right (15&ndash;20&deg;)</span>
+              </div>
+            </div>
+
+            <!-- 16:9 Responsive Biometric Viewport -->
+            <div class="face-enroll-viewport" id="face-enroll-video-container">
+              <video id="face-enroll-video" autoplay playsinline muted></video>
+              <canvas id="face-enroll-overlay" class="face-overlay-canvas"></canvas>
+              <canvas id="face-enroll-canvas" style="display:none;"></canvas>
+
+              <!-- Modern Corner-Bracket Biometric Scanner (active when searching / no landmarks) -->
+              <div class="face-enroll-scanner" id="face-enroll-scanner" data-state="idle">
+                <span class="scanner-corner tl"></span>
+                <span class="scanner-corner tr"></span>
+                <span class="scanner-corner bl"></span>
+                <span class="scanner-corner br"></span>
+                <div class="scanner-line"></div>
+              </div>
+
+              <!-- Minimal In-Camera HUD -->
+              <div class="face-hud-overlay" id="face-enroll-hud">
+                <div class="face-hud-status" id="face-enroll-hud-text">Camera Idle &mdash; Click 'Start Camera' to begin</div>
+                <div class="face-hud-metrics">
+                  <span>Lighting: <strong id="face-enroll-hud-light">--</strong></span>
+                  <span>Centering: <strong id="face-enroll-hud-center">--</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="face-enroll-actions">
+              <button type="button" class="btn btn-primary" id="btn-face-enroll-start-cam" onclick="window.faceStudio.startEnrollCamera()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Start Camera
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-face-enroll-capture" onclick="window.faceStudio.captureCurrentSample()" disabled>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+                Capture Sample <span id="face-enroll-step-label">(1/3)</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-face-enroll-stop-cam" onclick="window.faceStudio.stopCamera()" style="display:none; color:#f43f5e; border-color:rgba(244,63,94,0.3);">
+                Stop Camera
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Guidance, 3-Sample Slot Cards & Consent -->
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <!-- Consent Card -->
+            <div class="card" style="border-left: 3px solid #38bdf8;">
+              <h4 style="font-size:0.9rem; font-weight:600; color:#f8fafc; margin-bottom:6px;">Biometric Research Consent</h4>
+              <p style="font-size:0.77rem; color:var(--text-muted); line-height:1.45; margin-bottom:10px;">
+                Enrollment computes a 512-dimensional numerical embedding vector using InceptionResnetV1 (VGGFace2).
+                Raw camera images are processed ephemerally in volatile memory and <strong>never written to disk or transmitted</strong>.
+              </p>
+              <label style="display:flex; align-items:flex-start; gap:8px; font-size:0.78rem; color:#e2e8f0; cursor:pointer;">
+                <input type="checkbox" id="face-enroll-consent-check" style="margin-top:2px; accent-color:#38bdf8;" onchange="window.faceStudio.onConsentChanged()">
+                <span>I explicitly consent to research biometric template creation for experimental identity comparison under zero-authority shadow mode.</span>
+              </label>
+            </div>
+
+            <!-- 3 Enrollment Sample Slots -->
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h4 style="font-size:0.9rem; font-weight:600; color:#f8fafc; margin:0;">Enrollment Samples (3 Required)</h4>
+                <span id="face-enroll-samples-count" style="font-size:0.75rem; color:var(--text-muted); font-family:var(--font-mono);">0 / 3 Captured</span>
+              </div>
+
+              <div class="face-samples-grid" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;">
+                <!-- Sample 1 -->
+                <div class="face-sample-slot" id="face-sample-slot-1">
+                  <div class="face-sample-preview" id="face-sample-preview-1">
+                    <span class="face-sample-placeholder-icon">👤</span>
+                    <span class="face-sample-placeholder-text">Sample 1<br><small style="color:var(--text-dim);">Front (0&deg;)</small></span>
+                  </div>
+                  <div class="face-sample-meta">
+                    <span class="face-sample-status" id="face-sample-status-1">Pending</span>
+                    <button type="button" class="face-sample-retake-btn" onclick="window.faceStudio.retakeSample(0)" style="display:none;">Retake</button>
+                  </div>
+                </div>
+
+                <!-- Sample 2 -->
+                <div class="face-sample-slot" id="face-sample-slot-2">
+                  <div class="face-sample-preview" id="face-sample-preview-2">
+                    <span class="face-sample-placeholder-icon">👤</span>
+                    <span class="face-sample-placeholder-text">Sample 2<br><small style="color:var(--text-dim);">Left (15&ndash;20&deg;)</small></span>
+                  </div>
+                  <div class="face-sample-meta">
+                    <span class="face-sample-status" id="face-sample-status-2">Pending</span>
+                    <button type="button" class="face-sample-retake-btn" onclick="window.faceStudio.retakeSample(1)" style="display:none;">Retake</button>
+                  </div>
+                </div>
+
+                <!-- Sample 3 -->
+                <div class="face-sample-slot" id="face-sample-slot-3">
+                  <div class="face-sample-preview" id="face-sample-preview-3">
+                    <span class="face-sample-placeholder-icon">👤</span>
+                    <span class="face-sample-placeholder-text">Sample 3<br><small style="color:var(--text-dim);">Right (15&ndash;20&deg;)</small></span>
+                  </div>
+                  <div class="face-sample-meta">
+                    <span class="face-sample-status" id="face-sample-status-3">Pending</span>
+                    <button type="button" class="face-sample-retake-btn" onclick="window.faceStudio.retakeSample(2)" style="display:none;">Retake</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Submit Enrollment Action -->
+              <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center;">
+                <button type="button" class="btn btn-secondary" onclick="window.faceStudio.resetEnrollment()" style="padding:6px 12px; font-size:0.78rem;">
+                  Clear All
+                </button>
+                <button type="button" class="btn btn-primary" id="btn-face-enroll-submit" onclick="window.faceStudio.submitEnrollment()" disabled style="padding:8px 18px;">
+                  Create Biometric Face Template
+                </button>
+              </div>
+
+              <!-- Status Alert Box -->
+              <div id="face-enroll-result-banner" style="display:none; margin-top:12px; padding:10px 14px; border-radius:8px; font-size:0.8rem; line-height:1.4;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBTAB 2: VERIFICATION TESTING -->
+      <div id="face-subtab-verify" class="face-subtab-panel" style="display:none;">
+        <div class="grid-2">
+          <!-- Left: Guided Verification Camera -->
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <h3 style="font-size:1rem; font-weight:600; color:#f8fafc; margin:0;">Guided Video Verification</h3>
+              <span id="face-verify-camera-badge" class="badge" style="font-size:0.7rem; color:var(--text-muted); border-color:rgba(255,255,255,0.1);">READY</span>
+            </div>
+            <!-- 5-Step Progress Stepper -->
+            <div id="face-verify-stepper" style="display:flex; align-items:center; gap:4px; margin-bottom:10px; flex-wrap:nowrap; overflow:hidden;">
+              <div class="face-stepper-step active" id="face-step-1" style="display:flex; flex-direction:column; align-items:center; gap:2px; flex:0 0 auto;">
+                <span class="face-step-num" style="width:22px; height:22px; border-radius:50%; background:rgba(56,189,248,0.3); border:1.5px solid #38bdf8; display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:700; color:#38bdf8;">1</span>
+                <span class="face-step-title" style="font-size:0.6rem; color:var(--text-muted);">Center</span>
+              </div>
+              <div class="face-stepper-line" id="face-line-1" style="flex:1; height:1px; background:rgba(255,255,255,0.12);"></div>
+              <div class="face-stepper-step" id="face-step-2" style="display:flex; flex-direction:column; align-items:center; gap:2px; flex:0 0 auto;">
+                <span class="face-step-num" style="width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,0.05); border:1.5px solid rgba(255,255,255,0.15); display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:700; color:var(--text-muted);">2</span>
+                <span class="face-step-title" style="font-size:0.6rem; color:var(--text-muted);">Turn Left</span>
+              </div>
+              <div class="face-stepper-line" id="face-line-2" style="flex:1; height:1px; background:rgba(255,255,255,0.12);"></div>
+              <div class="face-stepper-step" id="face-step-3" style="display:flex; flex-direction:column; align-items:center; gap:2px; flex:0 0 auto;">
+                <span class="face-step-num" style="width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,0.05); border:1.5px solid rgba(255,255,255,0.15); display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:700; color:var(--text-muted);">3</span>
+                <span class="face-step-title" style="font-size:0.6rem; color:var(--text-muted);">Turn Right</span>
+              </div>
+              <div class="face-stepper-line" id="face-line-3" style="flex:1; height:1px; background:rgba(255,255,255,0.12);"></div>
+              <div class="face-stepper-step" id="face-step-4" style="display:flex; flex-direction:column; align-items:center; gap:2px; flex:0 0 auto;">
+                <span class="face-step-num" style="width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,0.05); border:1.5px solid rgba(255,255,255,0.15); display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:700; color:var(--text-muted);">4</span>
+                <span class="face-step-title" style="font-size:0.6rem; color:var(--text-muted);">Return</span>
+              </div>
+              <div class="face-stepper-line" id="face-line-4" style="flex:1; height:1px; background:rgba(255,255,255,0.12);"></div>
+              <div class="face-stepper-step" id="face-step-5" style="display:flex; flex-direction:column; align-items:center; gap:2px; flex:0 0 auto;">
+                <span class="face-step-num" style="width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,0.05); border:1.5px solid rgba(255,255,255,0.15); display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:700; color:var(--text-muted);">5</span>
+                <span class="face-step-title" style="font-size:0.6rem; color:var(--text-muted);">Verify</span>
+              </div>
+            </div>
+            <!-- Instruction & Hold Progress -->
+            <div id="face-verify-instruction-box" style="background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px 12px; margin-bottom:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <span id="face-verify-step-badge" style="font-size:0.68rem; font-weight:700; color:#38bdf8; text-transform:uppercase; letter-spacing:0.05em;">STEP 1: CENTER</span>
+                <span id="face-verify-pose-metric" style="font-size:0.68rem; color:var(--text-muted); font-family:var(--font-mono);">Yaw: 0&deg; &middot; Awaiting Camera</span>
+              </div>
+              <div id="face-verify-instruction-text" style="font-size:0.8rem; color:#cbd5e1; line-height:1.4;">
+                Click &lsquo;Start Guided Verification&rsquo; to activate the camera and begin real-time face tracking.
+              </div>
+              <div style="margin-top:8px; height:4px; background:rgba(255,255,255,0.08); border-radius:2px; overflow:hidden;">
+                <div id="face-verify-hold-progress" style="height:100%; width:0%; background:linear-gradient(90deg,#38bdf8,#22c55e); border-radius:2px; transition:width 0.1s linear;"></div>
+              </div>
+            </div>
+            <!-- Video Viewport with Overlay Canvas -->
+            <div class="face-video-container" id="face-verify-video-container" style="position:relative;">
+              <video id="face-verify-video" autoplay playsinline muted></video>
+              <canvas id="face-verify-overlay" class="face-overlay-canvas" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;"></canvas>
+              <canvas id="face-verify-canvas" style="display:none;"></canvas>
+              <div id="face-verify-direction-indicator" style="display:none; position:absolute; top:10px; left:50%; transform:translateX(-50%); background:rgba(15,23,42,0.88); border:1px solid rgba(56,189,248,0.4); border-radius:20px; padding:4px 14px; align-items:center; gap:6px; font-size:0.82rem; font-weight:700; color:#38bdf8;">
+                <span id="face-direction-icon">&#127919;</span>
+                <span id="face-direction-text">Hold Center</span>
+              </div>
+              <div class="face-hud-overlay" id="face-verify-hud">
+                <div class="face-hud-status" id="face-verify-hud-text">Camera Idle</div>
+                <div class="face-hud-metrics"><span>Tracking: <strong id="face-verify-hud-track">MediaPipe 3D</strong></span></div>
+              </div>
+            </div>
+            <!-- Controls -->
+            <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn btn-primary" id="btn-face-verify-start" onclick="window.faceStudio.startVerifyCamera()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Start Guided Verification
+              </button>
+              <button type="button" class="btn btn-primary" id="btn-face-verify-identity"
+                onclick="window.faceStudio.verifyIdentity()"
+                style="display:none; background:linear-gradient(135deg,rgba(34,197,94,0.25),rgba(34,197,94,0.15)); border-color:rgba(34,197,94,0.5); color:#4ade80; font-weight:700;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+                Verify Identity
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-face-verify-reset" onclick="window.faceStudio.resetGuidedSequence()" style="display:none;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                Restart Sequence
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-face-verify-stop"
+                onclick="window.faceStudio.stopCamera()"
+                style="display:none; color:#f43f5e; border-color:rgba(244,63,94,0.3);">
+                Stop Camera
+              </button>
+            </div>
+          </div>
+          <!-- Right: Verdict Display & Metrics -->
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <!-- Verdict Hero Card -->
+            <div class="card" id="face-verify-verdict-card" style="min-height:220px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:1.5rem; background:rgba(15,23,42,0.6); border:1px dashed rgba(255,255,255,0.15);">
+              <div id="face-verify-verdict-icon" style="font-size:2.5rem; margin-bottom:8px;">🎯</div>
+              <div id="face-verify-verdict-title" style="font-size:1.3rem; font-weight:700; color:#f8fafc; margin-bottom:4px;">
+                Awaiting Verification Sample
+              </div>
+              <div id="face-verify-verdict-desc" style="font-size:0.82rem; color:var(--text-muted); max-width:380px;">
+                Position your face inside the guide oval and click Verify Identity to test against the active user's enrolled template.
+              </div>
+
+              <!-- Metric Grid -->
+              <div id="face-verify-metrics-grid" style="display:none; grid-template-columns:repeat(3, 1fr); gap:12px; width:100%; margin-top:1.25rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.08); font-family:var(--font-mono);">
+                <div style="background:rgba(0,0,0,0.25); padding:8px; border-radius:6px;">
+                  <span style="font-size:0.68rem; color:var(--text-muted); display:block;">Cosine Similarity</span>
+                  <span id="face-verify-metric-score" style="font-size:1rem; font-weight:700; color:#38bdf8;">--</span>
+                </div>
+                <div style="background:rgba(0,0,0,0.25); padding:8px; border-radius:6px;">
+                  <span style="font-size:0.68rem; color:var(--text-muted); display:block;">Threshold</span>
+                  <span id="face-verify-metric-thresh" style="font-size:1rem; font-weight:700; color:#cbd5e1;">0.72</span>
+                </div>
+                <div style="background:rgba(0,0,0,0.25); padding:8px; border-radius:6px;">
+                  <span style="font-size:0.68rem; color:var(--text-muted); display:block;">Latency</span>
+                  <span id="face-verify-metric-latency" style="font-size:1rem; font-weight:700; color:#34d399;">-- ms</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Shadow Isolation Notice -->
+            <div class="card" style="border-left:3px solid #fbbf24; background:rgba(251,191,36,0.04);">
+              <div style="display:flex; align-items:flex-start; gap:10px;">
+                <span style="font-size:1.1rem; line-height:1;">🛡️</span>
+                <div style="font-size:0.77rem; color:#fde68a; line-height:1.45;">
+                  <strong>Shadow Decision Isolation:</strong> Facial identity verification operates strictly as an experimental shadow sensor.
+                  The core Keystroke Dynamics Engine remains the <strong>sole authentication authority</strong> (<code style="color:#fde68a;">decision_weight = 0.0</code>).
+                  Face match or mismatch results never grant, alter, or deny login access.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBTAB 3: TEMPLATE STATUS & MANAGEMENT -->
+      <div id="face-subtab-template" class="face-subtab-panel" style="display:none;">
+        <div class="card" style="max-width:760px; margin:0 auto;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+            <div>
+              <h3 style="font-size:1.1rem; font-weight:700; color:#f8fafc; margin:0;">Active Biometric Template</h3>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin:2px 0 0 0;">Metadata for current user's enrolled facial identity template</p>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="window.faceStudio.loadTemplateStatus()" style="padding:4px 10px; font-size:0.75rem;">
+              Refresh Status
+            </button>
+          </div>
+
+          <div id="face-template-details-container">
+            <div style="text-align:center; padding:2rem; color:var(--text-muted);">
+              Loading template status...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBTAB 4: SHADOW DIAGNOSTIC LOGS -->
+      <div id="face-subtab-logs" class="face-subtab-panel" style="display:none;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
+            <div>
+              <h3 style="font-size:1.1rem; font-weight:700; color:#f8fafc; margin:0;">Shadow Verification Logs</h3>
+              <p style="font-size:0.78rem; color:var(--text-muted); margin:2px 0 0 0;">Diagnostic telemetry for experimental verification runs (user-scoped)</p>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-secondary" onclick="window.faceStudio.loadShadowLogs(0)" style="padding:4px 10px; font-size:0.75rem;">
+                Refresh Logs
+              </button>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; font-size:0.82rem; text-align:left;">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border-subtle); color:var(--text-muted); font-size:0.72rem; text-transform:uppercase; letter-spacing:0.04em;">
+                  <th style="padding:8px 10px;">ID</th>
+                  <th style="padding:8px 10px;">Timestamp</th>
+                  <th style="padding:8px 10px;">User</th>
+                  <th style="padding:8px 10px;">Verdict</th>
+                  <th style="padding:8px 10px;">Similarity</th>
+                  <th style="padding:8px 10px;">Threshold</th>
+                  <th style="padding:8px 10px;">Latency</th>
+                  <th style="padding:8px 10px;">Quality</th>
+                </tr>
+              </thead>
+              <tbody id="face-shadow-logs-tbody">
+                <tr><td colspan="8" style="padding:16px; text-align:center; color:var(--text-muted);">Loading logs...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem; padding-top:10px; border-top:1px solid rgba(255,255,255,0.06);">
+            <button type="button" class="btn btn-secondary" id="btn-face-logs-prev" onclick="window.faceStudio.prevLogsPage()" disabled style="padding:4px 10px; font-size:0.75rem;">
+              &larr; Newer Logs
+            </button>
+            <span id="face-logs-page-info" style="font-size:0.75rem; color:var(--text-muted); font-family:var(--font-mono);">Page 1</span>
+            <button type="button" class="btn btn-secondary" id="btn-face-logs-next" onclick="window.faceStudio.nextLogsPage()" disabled style="padding:4px 10px; font-size:0.75rem;">
+              Older Logs &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBTAB 5: PRIVACY & EXPERIMENTAL SCOPE -->
+      <div id="face-subtab-privacy" class="face-subtab-panel" style="display:none;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px;">
+          <!-- Card 1: Embeddings -->
+          <div class="card" style="border-top:3px solid #38bdf8;">
+            <h4 style="font-size:0.95rem; font-weight:600; color:#f8fafc; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
+              <span>📐</span> Mathematical Vector Embeddings
+            </h4>
+            <p style="font-size:0.8rem; color:var(--text-muted); line-height:1.5;">
+              The system uses a native PyTorch InceptionResnetV1 neural network pretrained on VGGFace2.
+              Images are transformed into 512-dimensional continuous floating-point vectors normalized via L2 Euclidean norm.
+              Biometric comparison evaluates cosine angular distance between vectors rather than facial appearance.
+            </p>
+          </div>
+
+          <!-- Card 2: Ephemeral Processing -->
+          <div class="card" style="border-top:3px solid #34d399;">
+            <h4 style="font-size:0.95rem; font-weight:600; color:#f8fafc; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
+              <span>🔒</span> Zero Disk Image Storage
+            </h4>
+            <p style="font-size:0.8rem; color:var(--text-muted); line-height:1.5;">
+              Camera frames are rendered to client-side HTML5 Canvas in ephemeral memory only.
+              Payloads sent to the backend are passed to PyTorch tensors in volatile RAM and immediately discarded.
+              <strong>No photographic images, video streams, or raw face crops are ever written to SQLite or the local filesystem.</strong>
+            </p>
+          </div>
+
+          <!-- Card 3: Presentation Attack Limitation -->
+          <div class="card" style="border-top:3px solid #fbbf24;">
+            <h4 style="font-size:0.95rem; font-weight:600; color:#f8fafc; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
+              <span>⚠️</span> Lack of Presentation Attack Detection (PAD)
+            </h4>
+            <p style="font-size:0.8rem; color:var(--text-muted); line-height:1.5;">
+              This research module does not currently incorporate certified ISO/IEC 30107-3 anti-spoofing or presentation attack detection (liveness).
+              Static photographs, high-resolution screens, or video replays could simulate identity match without physical presence.
+              For this reason, face recognition is strictly quarantined to shadow evaluation.
+            </p>
+          </div>
+
+          <!-- Card 4: Keystroke Sole Authority -->
+          <div class="card" style="border-top:3px solid #c084fc;">
+            <h4 style="font-size:0.95rem; font-weight:600; color:#f8fafc; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
+              <span>🛡️</span> Keystroke Sole Authentication Authority
+            </h4>
+            <p style="font-size:0.8rem; color:var(--text-muted); line-height:1.5;">
+              The authentication framework architecture guarantees that keystroke behavioral dynamics remains the sole decision authority.
+              The production decision ensemble is mathematically locked to <code style="color:#c084fc;">w_keystroke = 1.0</code> and <code style="color:#c084fc;">w_face = 0.0</code>.
+              Face verification can never bypass, override, or substitute for cadence anomaly verification.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: UNIFIED BIOMETRIC VERIFICATION (EXP U — Phase U-3) -->
+    <section id="tab-unified" class="tab-content">
+      <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, rgba(30,41,59,0.75) 0%, rgba(15,23,42,0.9) 100%); border-color: rgba(56,189,248,0.28);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+              <span class="badge" style="background:rgba(56,189,248,0.15); color:#38bdf8; border-color:rgba(56,189,248,0.35); font-weight:700;">EXP U</span>
+              <h2 style="font-size:1.35rem; font-weight:700; color:#f8fafc; margin:0;">Unified Face + Visual Gesture Verification</h2>
+            </div>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin:0;">
+              Single Shared Camera &middot; Concurrent Face Identity + Visual Gesture Verification &middot; <strong>Shadow Mode Only</strong>
+            </p>
+          </div>
+          <span class="badge" style="background:rgba(251,191,36,0.12); color:#fbbf24; border-color:rgba(251,191,36,0.35); font-size:0.72rem;">
+            Keystroke Authority = 1.0 &middot; Shadow = 0.0
+          </span>
+        </div>
+
+        <!-- Identity & Template Pre-Flight Bar -->
+        <div class="unified-preflight-bar">
+          <div class="unified-select-group">
+            <label for="unified-user-select">Identity</label>
+            <select id="unified-user-select" class="form-control">
+              <option value="">Loading users...</option>
+            </select>
+          </div>
+          <div class="unified-select-group">
+            <label for="unified-gesture-select">Enrolled Visual Gesture</label>
+            <select id="unified-gesture-select" class="form-control">
+              <option value="">Loading gestures...</option>
+            </select>
+          </div>
+          <div class="unified-preflight-badges">
+            <span id="unified-face-template-badge" class="badge" style="font-size:0.72rem; color:var(--text-muted); border-color:rgba(255,255,255,0.12);">Face Template: Checking...</span>
+            <span id="unified-gesture-template-badge" class="badge" style="font-size:0.72rem; color:var(--text-muted); border-color:rgba(255,255,255,0.12);">Gesture Template: Checking...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="unified-grid">
+        <!-- Left: Large Shared Camera Preview -->
+        <div class="card" style="display:flex; flex-direction:column;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <div>
+              <h3 style="font-size:1.05rem; font-weight:600; color:#f8fafc; margin:0;">Shared Biometric Camera</h3>
+              <p style="font-size:0.76rem; color:var(--text-muted); margin:2px 0 0 0;">Single stream driving concurrent face tracking and gesture recognition</p>
+            </div>
+            <span id="unified-camera-badge" class="badge" style="font-size:0.7rem; color:var(--text-muted); border-color:rgba(255,255,255,0.1);">CAMERA IDLE</span>
+          </div>
+
+          <div class="unified-video-viewport" id="unified-video-viewport">
+            <video id="unified-video" autoplay playsinline muted></video>
+            <canvas id="unified-overlay" class="face-overlay-canvas"></canvas>
+
+            <div class="face-hud-overlay" id="unified-hud">
+              <div class="face-hud-status" id="unified-hud-text">Select identity and gesture, then click Start Session</div>
+              <div class="face-hud-metrics">
+                <span>Yaw: <strong id="unified-hud-yaw">--</strong></span>
+                <span>Eye: <strong id="unified-hud-eye">--</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:12px; margin-top:16px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-primary" id="btn-unified-start" onclick="window.unifiedUI.startSession()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Start Session
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-unified-stop" onclick="window.unifiedUI.stopSession()" disabled style="color:#f43f5e; border-color:rgba(244,63,94,0.3);">
+              Stop Session
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-unified-retry" onclick="window.unifiedUI.retrySession()" style="display:none;">
+              Retry
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Unified Verdict & Independent Modality Status -->
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <!-- Unified Session Result -->
+          <div class="card" id="unified-result-card" style="text-align:center; padding:1.35rem; background:rgba(15,23,42,0.65); border:1px dashed rgba(255,255,255,0.15);">
+            <div id="unified-verdict-icon" style="font-size:2.2rem; margin-bottom:6px;">🛡️</div>
+            <div id="unified-verdict-title" style="font-size:1.25rem; font-weight:700; color:#f8fafc; margin-bottom:4px;">
+              Awaiting Unified Session
+            </div>
+            <div id="unified-verdict-desc" style="font-size:0.8rem; color:var(--text-muted); line-height:1.45;">
+              Unified verification passes only when both Face Identity and Visual Gesture independently return MATCH without multi-face violations.
+            </div>
+            <div id="unified-timestamps" style="margin-top:10px; font-size:0.72rem; color:var(--text-dim); font-family:var(--font-mono);">
+              Face: -- &middot; Gesture: --
+            </div>
+          </div>
+
+          <!-- Independent Modality Status Cards -->
+          <div class="unified-modality-grid">
+            <!-- Face Verification Status -->
+            <div class="unified-status-card" id="unified-face-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-size:0.82rem; font-weight:600; color:#f8fafc;">Face Verification</span>
+                <span id="unified-face-status-badge" class="badge" style="font-size:0.68rem;">IDLE</span>
+              </div>
+              <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:8px; font-family:var(--font-mono);">
+                Similarity: <strong id="unified-face-similarity" style="color:#38bdf8;">--</strong>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:5px; margin-bottom:8px;">
+                <div class="unified-snapshot-pill">
+                  <span>Snapshot 1:</span>
+                  <strong id="unified-snap-1-status">Pending</strong>
+                </div>
+                <div class="unified-snapshot-pill">
+                  <span>Snapshot 2:</span>
+                  <strong id="unified-snap-2-status">Pending</strong>
+                </div>
+              </div>
+              <div id="unified-face-detail" style="font-size:0.74rem; color:var(--text-dim); line-height:1.35;">
+                Waiting for session start.
+              </div>
+            </div>
+
+            <!-- Visual Gesture Status -->
+            <div class="unified-status-card" id="unified-gesture-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-size:0.82rem; font-weight:600; color:#f8fafc;">Visual Gesture</span>
+                <span id="unified-gesture-status-badge" class="badge" style="font-size:0.68rem;">IDLE</span>
+              </div>
+              <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:8px; font-family:var(--font-mono);">
+                Progress: <strong id="unified-gesture-progress" style="color:#38bdf8;">0 / 0</strong>
+              </div>
+              <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:8px; font-family:var(--font-mono);">
+                Match Score: <strong id="unified-gesture-score" style="color:#34d399;">--</strong>
+              </div>
+              <div id="unified-gesture-detail" style="font-size:0.74rem; color:var(--text-dim); line-height:1.35;">
+                Waiting for session start.
+              </div>
+            </div>
+          </div>
+
+          <!-- Shadow Mode Disclaimer -->
+          <div class="card" style="border-left:3px solid #fbbf24; background:rgba(251,191,36,0.04); padding:12px 14px;">
+            <div style="font-size:0.76rem; color:#fde68a; line-height:1.45;">
+              <strong>Shadow Evaluation Notice:</strong> Unified Face + Visual Gesture verification operates strictly in experimental shadow mode.
+              <code>BehavioralAnomalyDetector</code> remains the sole authentication authority (<code>anomaly = 1.0</code>, <code>face_verification = 0.0</code>, <code>visual_gesture = 0.0</code>).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="tab-monitor" class="tab-content">
-      <div class="card" style="min-height: 420px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px dashed rgba(251,191,36,0.4); background: rgba(251,191,36,0.03);">
+      <div class="card"
+        style="min-height: 420px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px dashed rgba(251,191,36,0.4); background: rgba(251,191,36,0.03);">
         <!-- Lock Icon -->
-        <div style="width:72px;height:72px;border-radius:50%;background:rgba(251,191,36,0.12);border:2px solid rgba(251,191,36,0.35);display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;">
+        <div
+          style="width:72px;height:72px;border-radius:50%;background:rgba(251,191,36,0.12);border:2px solid rgba(251,191,36,0.35);display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
           </svg>
         </div>
 
-        <span style="font-size:0.72rem;font-weight:700;letter-spacing:0.12em;color:#fbbf24;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.3);padding:3px 14px;border-radius:20px;margin-bottom:1.25rem;">PHASE 5 — COMING NEXT</span>
+        <span
+          style="font-size:0.72rem;font-weight:700;letter-spacing:0.12em;color:#fbbf24;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.3);padding:3px 14px;border-radius:20px;margin-bottom:1.25rem;">PHASE
+          5 — COMING NEXT</span>
 
-        <h2 style="font-size:1.6rem;font-weight:700;color:#f8fafc;margin-bottom:0.75rem;">Wi-Vi: WiFi-Based Motion Sensing</h2>
+        <h2 style="font-size:1.6rem;font-weight:700;color:#f8fafc;margin-bottom:0.75rem;">Wi-Vi: WiFi-Based Motion
+          Sensing</h2>
         <p style="font-size:0.95rem;color:var(--text-muted);max-width:560px;line-height:1.7;margin-bottom:2rem;">
           Phase 5 will extend the biometric authentication engine with
           <strong style="color:#38bdf8;">passive WiFi CSI (Channel State Information) motion sensing</strong>,
@@ -537,26 +2202,36 @@
         </p>
 
         <!-- Feature Preview Cards -->
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;max-width:640px;width:100%;margin-bottom:2rem;">
-          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:1rem;">
+        <div
+          style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;max-width:640px;width:100%;margin-bottom:2rem;">
+          <div
+            style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:1rem;">
             <div style="font-size:1.4rem;margin-bottom:0.5rem;">📡</div>
             <div style="font-size:0.8rem;font-weight:600;color:#f8fafc;margin-bottom:0.3rem;">WiFi CSI Capture</div>
-            <div style="font-size:0.72rem;color:var(--text-muted);">Real-time channel state information from ambient routers</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);">Real-time channel state information from ambient
+              routers</div>
           </div>
-          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:1rem;">
+          <div
+            style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:1rem;">
             <div style="font-size:1.4rem;margin-bottom:0.5rem;">🚶</div>
             <div style="font-size:0.8rem;font-weight:600;color:#f8fafc;margin-bottom:0.3rem;">Gait Recognition</div>
-            <div style="font-size:0.72rem;color:var(--text-muted);">Identify unique walking pattern and body movement signature</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);">Identify unique walking pattern and body movement
+              signature</div>
           </div>
-          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:1rem;">
+          <div
+            style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:1rem;">
             <div style="font-size:1.4rem;margin-bottom:0.5rem;">🛡️</div>
-            <div style="font-size:0.8rem;font-weight:600;color:#f8fafc;margin-bottom:0.3rem;">Presence Verification</div>
-            <div style="font-size:0.72rem;color:var(--text-muted);">Confirm physical user presence during active sessions</div>
+            <div style="font-size:0.8rem;font-weight:600;color:#f8fafc;margin-bottom:0.3rem;">Presence Verification
+            </div>
+            <div style="font-size:0.72rem;color:var(--text-muted);">Confirm physical user presence during active
+              sessions</div>
           </div>
         </div>
 
-        <div style="font-size:0.78rem;color:#64748b;border-top:1px solid rgba(255,255,255,0.06);padding-top:1.25rem;max-width:500px;">
-          This module is reserved for the next phase of development. The existing keystroke dynamics engine (Phases 1–4) will serve as the behavioral baseline; Wi-Vi motion sensing will add a hardware-level physical presence layer.
+        <div
+          style="font-size:0.78rem;color:#64748b;border-top:1px solid rgba(255,255,255,0.06);padding-top:1.25rem;max-width:500px;">
+          This module is reserved for the next phase of development. The existing keystroke dynamics engine (Phases 1–4)
+          will serve as the behavioral baseline; Wi-Vi motion sensing will add a hardware-level physical presence layer.
         </div>
       </div>
     </section>
@@ -567,20 +2242,22 @@
         <div class="card-header">
           <h2>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-              <line x1="16" y1="13" x2="8" y2="13"/>
-              <line x1="16" y1="17" x2="8" y2="17"/>
-              <polyline points="10 9 9 9 8 9"/>
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+              <polyline points="10 9 9 9 8 9" />
             </svg>
             Authentication & Anomaly Audit Ledger
           </h2>
-          <button class="btn btn-secondary" onclick="loadAuditLogs()" style="padding: 4px 10px; font-size: 0.75rem;">Refresh</button>
+          <button class="btn btn-secondary" onclick="loadAuditLogs()"
+            style="padding: 4px 10px; font-size: 0.75rem;">Refresh</button>
         </div>
         <div style="overflow-x: auto;">
           <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
             <thead>
-              <tr style="border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">
+              <tr
+                style="border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">
                 <th style="padding: 10px;">ID</th>
                 <th style="padding: 10px;">User</th>
                 <th style="padding: 10px;">Type</th>
@@ -599,7 +2276,12 @@
   </main>
 
   <script src="/static/js/biometric_capture.js"></script>
+  <script src="/static/js/visual_gesture_capture.js"></script>
   <script src="/static/js/charts.js"></script>
+  <script src="/static/js/face_verification_studio.js?v=3.4.0"></script>
+  <script src="/static/js/unified_biometric_session.js?v=1.0.1"></script>
+  <script src="/static/js/unified_verification_ui.js?v=1.0.1"></script>
   <script src="/static/js/app.js"></script>
 </body>
+
 </html>
