@@ -5,6 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI-Enhanced Authentication Framework | Keystroke Dynamics & Behavioral Biometrics</title>
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2'%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3Cpath d='M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 16h8'/%3E%3C/svg%3E">
   <meta name="description"
     content="Dual-tier AI authentication framework using XGBoost and behavioral anomaly detection based on keystroke rhythm and mouse dynamics.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,13 +76,6 @@
     <a class="nav-tab" data-target="tab-unified">
       <span class="step-num">EXP U</span>
       Unified Verification
-    </a>
-    <a class="nav-tab nav-tab-locked" data-target="tab-monitor" onclick="return false;"
-      title="Coming in Phase 5 — WiFi Motion Sensing" style="opacity:0.55; cursor:not-allowed; position:relative;">
-      <span class="step-num">PHASE 5</span>
-      Wi-Vi Motion Sensing
-      <span
-        style="position:absolute;top:6px;right:8px;font-size:0.65rem;background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.4);border-radius:4px;padding:1px 6px;letter-spacing:0.04em;">LOCKED</span>
     </a>
     <a class="nav-tab" data-target="tab-logs">
       <span class="step-num">AUDIT</span>
@@ -621,7 +616,8 @@
     <!-- TAB: VISUAL GESTURE STUDIO (Authentication-First UX Redesign) -->
     <section id="tab-gesture" class="tab-content">
       <!-- Error & Notice Banner -->
-      <div id="gesture-error-banner"
+      <div id="gesture-error-standalone-mount">
+        <div id="gesture-error-banner"
         style="display:none; margin-bottom: 1.25rem; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 8px; padding: 12px 18px; color: #fca5a5; font-size: 0.88rem; align-items: center; justify-content: space-between;">
         <div style="display:flex; align-items:center; gap:10px;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2">
@@ -633,6 +629,7 @@
         </div>
         <button class="btn btn-secondary" onclick="document.getElementById('gesture-error-banner').style.display='none'"
           style="padding: 2px 8px; font-size: 0.75rem;">Dismiss</button>
+        </div>
       </div>
 
       <!-- SHARED CAMERA VIEWPORT (Relocated into active screen dynamically) -->
@@ -833,9 +830,11 @@
             </div>
           </div>
 
-          <div class="card">
-            <div class="card-header">
-              <h2>Visual Gesture Shadow Verification Ledger</h2>
+          <div id="gesture-logs-standalone-mount">
+            <div id="gesture-logs-module-root">
+              <div class="card">
+                <div class="card-header">
+                  <h2>Visual Gesture Shadow Verification Ledger</h2>
               <button class="btn btn-secondary" onclick="loadVisualGestureLogs()"
                 style="padding: 4px 10px; font-size: 0.75rem;">Refresh Logs</button>
             </div>
@@ -862,6 +861,8 @@
                   </tr>
                 </tbody>
               </table>
+            </div>
+          </div>
             </div>
           </div>
         </div>
@@ -924,7 +925,9 @@
 
       <!-- SCREEN 3: CREATE NEW SIGNATURE WIZARD -->
       <div id="gesture-screen-create-new" class="gesture-screen">
-        <div class="gesture-screen-container">
+        <div id="gesture-create-standalone-mount">
+          <div id="gesture-create-module-root">
+            <div class="gesture-screen-container">
           <div class="gesture-screen-header">
             <button class="btn-nav-back" id="btn-back-to-choice-from-create" type="button">
               ← Back to Options
@@ -1107,11 +1110,15 @@
             </div>
           </div>
         </div>
+          </div>
+        </div>
       </div>
 
       <!-- SCREEN 4: UPDATE SELECT (Step 1: Choose Signature to Update) -->
       <div id="gesture-screen-update-select" class="gesture-screen">
-        <div class="gesture-screen-container">
+        <div id="gesture-update-select-standalone-mount">
+          <div id="gesture-update-select-module-root">
+            <div class="gesture-screen-container">
           <div class="gesture-screen-header">
             <button class="btn-nav-back" id="btn-back-to-choice-from-update-select" type="button">
               ← Back to Options
@@ -1134,11 +1141,15 @@
             </div>
           </div>
         </div>
+          </div>
+        </div>
       </div>
 
       <!-- SCREEN 5: UPDATE VERIFY (Step 2: Mandatory Biometric Authentication) -->
       <div id="gesture-screen-update-verify" class="gesture-screen">
-        <div class="gesture-screen-container">
+        <div id="gesture-update-verify-standalone-mount">
+          <div id="gesture-update-verify-module-root">
+            <div class="gesture-screen-container">
           <div class="gesture-screen-header">
             <button class="btn-nav-back" id="btn-back-to-update-select-from-verify" type="button">
               ← Cancel & Choose Different Signature
@@ -1238,11 +1249,15 @@
             </div>
           </div>
         </div>
+          </div>
+        </div>
       </div>
 
       <!-- SCREEN 6: UPDATE ENROLL (Step 3: Modify & Calibrate Replacement) -->
       <div id="gesture-screen-update-enroll" class="gesture-screen">
-        <div class="gesture-screen-container">
+        <div id="gesture-update-enroll-standalone-mount">
+          <div id="gesture-update-enroll-module-root">
+            <div class="gesture-screen-container">
           <div class="gesture-screen-header">
             <button class="btn-nav-back" id="btn-back-to-choice-from-modify" type="button">
               ← Cancel Update
@@ -1435,6 +1450,8 @@
             </div>
           </div>
         </div>
+          </div>
+        </div>
       </div>
 
       <!-- SCREEN 7: TEST AUTHENTICATION SCREEN -->
@@ -1622,7 +1639,9 @@
 
       <!-- SUBTAB 1: FACE ENROLLMENT -->
       <div id="face-subtab-enroll" class="face-subtab-panel active">
-        <div class="face-enroll-grid">
+        <div id="face-enroll-standalone-mount">
+          <div id="face-enroll-module-root">
+            <div class="face-enroll-grid">
           <!-- Left: Primary Camera Preview & Biometric Scanner -->
           <div class="card face-enroll-camera-card">
             <div class="face-enroll-header">
@@ -1772,6 +1791,8 @@
             </div>
           </div>
         </div>
+          </div>
+        </div>
       </div>
 
       <!-- SUBTAB 2: VERIFICATION TESTING -->
@@ -1906,7 +1927,9 @@
 
       <!-- SUBTAB 3: TEMPLATE STATUS & MANAGEMENT -->
       <div id="face-subtab-template" class="face-subtab-panel" style="display:none;">
-        <div class="card" style="max-width:760px; margin:0 auto;">
+        <div id="face-template-standalone-mount">
+          <div id="face-template-module-root">
+            <div class="card" style="max-width:760px; margin:0 auto;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
             <div>
               <h3 style="font-size:1.1rem; font-weight:700; color:#f8fafc; margin:0;">Active Biometric Template</h3>
@@ -1923,11 +1946,15 @@
             </div>
           </div>
         </div>
+          </div>
+        </div>
       </div>
 
       <!-- SUBTAB 4: SHADOW DIAGNOSTIC LOGS -->
       <div id="face-subtab-logs" class="face-subtab-panel" style="display:none;">
-        <div class="card">
+        <div id="face-logs-standalone-mount">
+          <div id="face-logs-module-root">
+            <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
             <div>
               <h3 style="font-size:1.1rem; font-weight:700; color:#f8fafc; margin:0;">Shadow Verification Logs</h3>
@@ -1969,6 +1996,8 @@
             <button type="button" class="btn btn-secondary" id="btn-face-logs-next" onclick="window.faceStudio.nextLogsPage()" disabled style="padding:4px 10px; font-size:0.75rem;">
               Older Logs &rarr;
             </button>
+          </div>
+        </div>
           </div>
         </div>
       </div>
@@ -2066,6 +2095,69 @@
         </div>
       </div>
 
+      <div class="unified-subnav-bar" role="tablist" aria-label="Unified Biometric Studio Sections">
+        <button type="button" class="unified-subnav-btn" data-unified-subtab="unified-subtab-enroll">
+          Enrollment
+        </button>
+        <button type="button" class="unified-subnav-btn" data-unified-subtab="unified-subtab-templates">
+          Template Management
+        </button>
+        <button type="button" class="unified-subnav-btn active" data-unified-subtab="unified-subtab-verify">
+          Unified Verification
+        </button>
+      </div>
+
+      <div id="unified-subtab-enroll" class="unified-subtab-panel" style="display:none;">
+        <div id="unified-gesture-error-mount"></div>
+
+        <div class="unified-section-header">
+          <div>
+            <div class="unified-section-kicker">MODALITY 1 · VGGFACE2</div>
+            <h3 class="unified-section-title">FACE ENROLLMENT</h3>
+          </div>
+          <span id="unified-enroll-face-status" class="badge" style="font-size:0.72rem; color:var(--text-muted); border-color:rgba(255,255,255,0.12);">Face Template: Checking...</span>
+        </div>
+        <div id="unified-face-enroll-mount"></div>
+
+        <div class="unified-section-divider"></div>
+
+        <div class="unified-section-header">
+          <div>
+            <div class="unified-section-kicker">MODALITY 2 · VISUAL GESTURE</div>
+            <h3 class="unified-section-title">GESTURE ENROLLMENT</h3>
+          </div>
+          <span id="unified-enroll-gesture-status" class="badge" style="font-size:0.72rem; color:var(--text-muted); border-color:rgba(255,255,255,0.12);">Gesture Template: Checking...</span>
+        </div>
+        <div id="unified-gesture-enroll-mount"></div>
+      </div>
+
+      <div id="unified-subtab-templates" class="unified-subtab-panel" style="display:none;">
+        <div class="unified-section-header">
+          <div>
+            <div class="unified-section-kicker">MODALITY 1 · FACE BIOMETRICS</div>
+            <h3 class="unified-section-title">FACE TEMPLATE MANAGEMENT</h3>
+          </div>
+        </div>
+        <div id="unified-face-template-mount"></div>
+        <div id="unified-face-logs-mount" style="margin-top:1.5rem;"></div>
+
+        <div class="unified-section-divider"></div>
+
+        <div class="unified-section-header">
+          <div>
+            <div class="unified-section-kicker">MODALITY 2 · VISUAL GESTURE</div>
+            <h3 class="unified-section-title">GESTURE TEMPLATE MANAGEMENT</h3>
+          </div>
+        </div>
+        <div id="unified-gesture-manage-mount">
+          <div id="unified-gesture-update-select-mount"></div>
+          <div id="unified-gesture-update-verify-mount" style="display:none;"></div>
+          <div id="unified-gesture-update-enroll-mount" style="display:none;"></div>
+        </div>
+        <div id="unified-gesture-logs-mount" style="margin-top:1.5rem;"></div>
+      </div>
+
+      <div id="unified-subtab-verify" class="unified-subtab-panel active">
       <div class="unified-grid">
         <!-- Left: Large Shared Camera Preview -->
         <div class="card" style="display:flex; flex-direction:column;">
@@ -2173,66 +2265,6 @@
           </div>
         </div>
       </div>
-    </section>
-
-    <section id="tab-monitor" class="tab-content">
-      <div class="card"
-        style="min-height: 420px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px dashed rgba(251,191,36,0.4); background: rgba(251,191,36,0.03);">
-        <!-- Lock Icon -->
-        <div
-          style="width:72px;height:72px;border-radius:50%;background:rgba(251,191,36,0.12);border:2px solid rgba(251,191,36,0.35);display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-          </svg>
-        </div>
-
-        <span
-          style="font-size:0.72rem;font-weight:700;letter-spacing:0.12em;color:#fbbf24;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.3);padding:3px 14px;border-radius:20px;margin-bottom:1.25rem;">PHASE
-          5 — COMING NEXT</span>
-
-        <h2 style="font-size:1.6rem;font-weight:700;color:#f8fafc;margin-bottom:0.75rem;">Wi-Vi: WiFi-Based Motion
-          Sensing</h2>
-        <p style="font-size:0.95rem;color:var(--text-muted);max-width:560px;line-height:1.7;margin-bottom:2rem;">
-          Phase 5 will extend the biometric authentication engine with
-          <strong style="color:#38bdf8;">passive WiFi CSI (Channel State Information) motion sensing</strong>,
-          allowing the system to detect the user's physical presence, movement signature, and gait pattern
-          through ambient WiFi signals — no camera required.
-          Inspired by the MIT <strong style="color:#a78bfa;">Wi-Vi</strong> research project.
-        </p>
-
-        <!-- Feature Preview Cards -->
-        <div
-          style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;max-width:640px;width:100%;margin-bottom:2rem;">
-          <div
-            style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:1rem;">
-            <div style="font-size:1.4rem;margin-bottom:0.5rem;">📡</div>
-            <div style="font-size:0.8rem;font-weight:600;color:#f8fafc;margin-bottom:0.3rem;">WiFi CSI Capture</div>
-            <div style="font-size:0.72rem;color:var(--text-muted);">Real-time channel state information from ambient
-              routers</div>
-          </div>
-          <div
-            style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:1rem;">
-            <div style="font-size:1.4rem;margin-bottom:0.5rem;">🚶</div>
-            <div style="font-size:0.8rem;font-weight:600;color:#f8fafc;margin-bottom:0.3rem;">Gait Recognition</div>
-            <div style="font-size:0.72rem;color:var(--text-muted);">Identify unique walking pattern and body movement
-              signature</div>
-          </div>
-          <div
-            style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:1rem;">
-            <div style="font-size:1.4rem;margin-bottom:0.5rem;">🛡️</div>
-            <div style="font-size:0.8rem;font-weight:600;color:#f8fafc;margin-bottom:0.3rem;">Presence Verification
-            </div>
-            <div style="font-size:0.72rem;color:var(--text-muted);">Confirm physical user presence during active
-              sessions</div>
-          </div>
-        </div>
-
-        <div
-          style="font-size:0.78rem;color:#64748b;border-top:1px solid rgba(255,255,255,0.06);padding-top:1.25rem;max-width:500px;">
-          This module is reserved for the next phase of development. The existing keystroke dynamics engine (Phases 1–4)
-          will serve as the behavioral baseline; Wi-Vi motion sensing will add a hardware-level physical presence layer.
-        </div>
       </div>
     </section>
 
@@ -2278,10 +2310,10 @@
   <script src="/static/js/biometric_capture.js"></script>
   <script src="/static/js/visual_gesture_capture.js"></script>
   <script src="/static/js/charts.js"></script>
-  <script src="/static/js/face_verification_studio.js?v=3.4.0"></script>
+  <script src="/static/js/face_verification_studio.js?v=3.4.1"></script>
   <script src="/static/js/unified_biometric_session.js?v=1.0.1"></script>
-  <script src="/static/js/unified_verification_ui.js?v=1.0.1"></script>
-  <script src="/static/js/app.js"></script>
+  <script src="/static/js/unified_verification_ui.js?v=1.2.0"></script>
+  <script src="/static/js/app.js?v=3.7.0"></script>
 </body>
 
 </html>

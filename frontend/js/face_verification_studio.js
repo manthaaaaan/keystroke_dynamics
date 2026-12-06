@@ -172,8 +172,35 @@ class FaceVerificationStudio {
   }
 
   getActiveUser() {
+    const unifiedTab = document.getElementById('tab-unified');
+    const unifiedSel = document.getElementById('unified-user-select');
+    if (unifiedTab && unifiedTab.classList.contains('active') && unifiedSel && unifiedSel.value) {
+      return unifiedSel.value.trim();
+    }
     const sel = document.getElementById('face-active-user-select');
     return (sel && sel.value) ? sel.value.trim() : 'alice_admin';
+  }
+
+  mountModules(mode = 'standalone') {
+    const pairs = mode === 'unified'
+      ? [
+          ['face-enroll-module-root', 'unified-face-enroll-mount'],
+          ['face-template-module-root', 'unified-face-template-mount'],
+          ['face-logs-module-root', 'unified-face-logs-mount']
+        ]
+      : [
+          ['face-enroll-module-root', 'face-enroll-standalone-mount'],
+          ['face-template-module-root', 'face-template-standalone-mount'],
+          ['face-logs-module-root', 'face-logs-standalone-mount']
+        ];
+
+    for (const [moduleId, mountId] of pairs) {
+      const moduleEl = document.getElementById(moduleId);
+      const mountEl = document.getElementById(mountId);
+      if (moduleEl && mountEl && moduleEl.parentElement !== mountEl) {
+        mountEl.appendChild(moduleEl);
+      }
+    }
   }
 
   switchSubTab(targetId) {
@@ -216,6 +243,7 @@ class FaceVerificationStudio {
 
   onTabActivated() {
     // Called when the main nav tab EXP F is clicked
+    this.mountModules('standalone');
     this.loadTemplateStatus();
     if (this.activeSubTab === 'face-subtab-logs') {
       this.loadShadowLogs(0);
@@ -1616,6 +1644,9 @@ class FaceVerificationStudio {
 
         // Refresh template status tab in background
         this.loadTemplateStatus();
+        if (typeof window !== 'undefined' && window.unifiedUI && typeof window.unifiedUI.refreshTemplates === 'function') {
+          window.unifiedUI.refreshTemplates();
+        }
 
       } else {
         // MED-03: DOM XSS prevention on error message
@@ -1958,6 +1989,9 @@ class FaceVerificationStudio {
       if (res.ok) {
         alert('Biometric face template deactivated successfully.');
         this.loadTemplateStatus();
+        if (typeof window !== 'undefined' && window.unifiedUI && typeof window.unifiedUI.refreshTemplates === 'function') {
+          window.unifiedUI.refreshTemplates();
+        }
       } else {
         alert(`Deletion failed: ${data.detail || 'Server error'}`);
       }

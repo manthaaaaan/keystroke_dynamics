@@ -68,6 +68,7 @@ function switchTab(targetId) {
       });
     }
   } else if (targetId === 'tab-gesture') {
+    mountGestureModules('standalone');
     const userSel = document.getElementById('gesture-active-user-select') || document.getElementById('gesture-enroll-user');
     const u = userSel && userSel.value ? userSel.value : 'alice_admin';
     loadUserVisualGestureTemplates(u);
@@ -273,13 +274,19 @@ function initClickArena() {
 async function loadSystemStatus() {
   try {
     const res = await fetch(`${API_BASE}/api/status`);
+    if (!res.ok) {
+      throw new Error(`Status HTTP ${res.status}`);
+    }
     const data = await res.json();
-    document.getElementById('status-model-type').innerText = data.model_type || 'XGBoost';
-    const dlEl = document.getElementById('status-dl-type');
-    if (dlEl) dlEl.innerText = data.siamese_model_loaded ? 'Siamese MLP' : 'Offline';
-    document.getElementById('status-accuracy').innerText = data.model_accuracy ? `${(data.model_accuracy * 100).toFixed(1)}%` : '--';
-    document.getElementById('status-users-count').innerText = data.total_registered_users;
-    document.getElementById('status-enrolled-count').innerText = data.enrolled_users;
+    const setStatusText = (id, text) => {
+      const el = document.getElementById(id);
+      if (el) el.innerText = text;
+    };
+    setStatusText('status-model-type', data.model_type || 'XGBoost');
+    setStatusText('status-dl-type', data.siamese_model_loaded ? 'Siamese MLP' : 'Offline');
+    setStatusText('status-accuracy', data.model_accuracy ? `${(data.model_accuracy * 100).toFixed(1)}%` : '--');
+    setStatusText('status-users-count', data.total_registered_users);
+    setStatusText('status-enrolled-count', data.enrolled_users);
   } catch (err) {
     console.error('Failed to load status:', err);
   }
@@ -362,9 +369,7 @@ async function loadUsers(preferredUsername = null) {
                 <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 2px;">${u.full_name || 'Enrolled Subject'}</div>
               </div>
               <div style="display: flex; align-items: center; gap: 8px;">
-                <span class="badge ${u.is_enrolled ? 'badge-live' : ''}" style="${u.is_enrolled ? '' : 'color: #f59e0b; border-color: #f59e0b;'}">
-                  ${u.is_enrolled ? '✓ ENROLLED' : `PENDING (${u.enrollment_count}/3)`}
-                </span>
+                ${u.is_enrolled ? '<span class="badge badge-live">✓ ENROLLED</span>' : ''}
                 <button class="btn btn-secondary" onclick="deleteUserProfile('${u.username}')" title="Delete Profile '${u.username}'" style="padding: 4px 8px; font-size: 0.75rem; color: #f43f5e; border-color: rgba(244,63,94,0.35); display: flex; align-items: center; gap: 4px;">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                   Delete
@@ -404,8 +409,9 @@ async function loadUsers(preferredUsername = null) {
       cachedUsers.forEach(u => {
         const opt = document.createElement('option');
         opt.value = u.username;
-        const statusLabel = u.is_enrolled ? '✓ Enrolled' : `⚠️ Pending (${u.enrollment_count}/3)`;
-        opt.innerText = `${u.username} (${u.full_name || 'User'}) — ${statusLabel}`;
+        opt.innerText = u.is_enrolled
+          ? `${u.username} (${u.full_name || 'User'}) — ✓ Enrolled`
+          : `${u.username} (${u.full_name || 'User'})`;
         sel.appendChild(opt);
       });
 
@@ -1315,6 +1321,11 @@ function updateCameraOverlay({
 }
 
 function getActiveGestureUser() {
+  const unifiedTab = document.getElementById('tab-unified');
+  const unifiedSel = document.getElementById('unified-user-select');
+  if (unifiedTab && unifiedTab.classList.contains('active') && unifiedSel && unifiedSel.value) {
+    return unifiedSel.value.trim();
+  }
   const activeSel = document.getElementById('gesture-active-user-select');
   if (activeSel && activeSel.value) return activeSel.value.trim();
   const legacySel = document.getElementById('gesture-enroll-user');
@@ -1327,6 +1338,34 @@ function mountCameraTo(targetMountId) {
   const cam = document.getElementById('gesture-camera-viewport');
   if (mount && cam) {
     mount.appendChild(cam);
+  }
+}
+
+function mountGestureModules(mode = 'standalone') {
+  const pairs = mode === 'unified'
+    ? [
+        ['gesture-error-banner', 'unified-gesture-error-mount'],
+        ['gesture-create-module-root', 'unified-gesture-enroll-mount'],
+        ['gesture-update-select-module-root', 'unified-gesture-update-select-mount'],
+        ['gesture-update-verify-module-root', 'unified-gesture-update-verify-mount'],
+        ['gesture-update-enroll-module-root', 'unified-gesture-update-enroll-mount'],
+        ['gesture-logs-module-root', 'unified-gesture-logs-mount']
+      ]
+    : [
+        ['gesture-error-banner', 'gesture-error-standalone-mount'],
+        ['gesture-create-module-root', 'gesture-create-standalone-mount'],
+        ['gesture-update-select-module-root', 'gesture-update-select-standalone-mount'],
+        ['gesture-update-verify-module-root', 'gesture-update-verify-standalone-mount'],
+        ['gesture-update-enroll-module-root', 'gesture-update-enroll-standalone-mount'],
+        ['gesture-logs-module-root', 'gesture-logs-standalone-mount']
+      ];
+
+  for (const [moduleId, mountId] of pairs) {
+    const moduleEl = document.getElementById(moduleId);
+    const mountEl = document.getElementById(mountId);
+    if (moduleEl && mountEl && moduleEl.parentElement !== mountEl) {
+      mountEl.appendChild(moduleEl);
+    }
   }
 }
 
@@ -1373,15 +1412,45 @@ function navigateToGestureScreen(screenId) {
     testVerifyTimeoutTimer = null;
   }
 
-  // Toggle active class on screens (pure CSS visibility, no inline display fighting)
-  document.querySelectorAll('.gesture-screen').forEach(scr => {
-    scr.classList.remove('active');
-  });
+  const isUnified = Boolean(document.getElementById('tab-unified')?.classList.contains('active'));
 
-  const target = document.getElementById(screenId);
-  if (!target) return;
+  if (isUnified) {
+    const selectMount = document.getElementById('unified-gesture-update-select-mount');
+    const verifyMount = document.getElementById('unified-gesture-update-verify-mount');
+    const enrollMount = document.getElementById('unified-gesture-update-enroll-mount');
 
-  target.classList.add('active');
+    if (screenId === 'gesture-screen-update-enroll' && !activeUpdateAuthToken) {
+      alert('Security violation: Prior signature verification is required before editing.');
+      navigateToGestureScreen('gesture-screen-update-select');
+      return;
+    }
+
+    if (selectMount && verifyMount && enrollMount) {
+      if (screenId === 'gesture-screen-update-select' || screenId === 'gesture-screen-landing') {
+        selectMount.style.display = 'block';
+        verifyMount.style.display = 'none';
+        enrollMount.style.display = 'none';
+      } else if (screenId === 'gesture-screen-update-verify') {
+        selectMount.style.display = 'none';
+        verifyMount.style.display = 'block';
+        enrollMount.style.display = 'none';
+      } else if (screenId === 'gesture-screen-update-enroll') {
+        selectMount.style.display = 'none';
+        verifyMount.style.display = 'none';
+        enrollMount.style.display = 'block';
+      }
+    }
+  } else {
+    // Toggle active class on screens (pure CSS visibility, no inline display fighting)
+    document.querySelectorAll('.gesture-screen').forEach(scr => {
+      scr.classList.remove('active');
+    });
+
+    const target = document.getElementById(screenId);
+    if (!target) return;
+
+    target.classList.add('active');
+  }
   activeGestureScreen = screenId;
 
   const currentUser = getActiveGestureUser();
@@ -2120,7 +2189,15 @@ async function finalizeCreateEnrollment() {
       alert(`✓ Visual gesture signature '${sigName}' successfully enrolled with calibrated timing profile!`);
       loadUserVisualGestureTemplates(username);
       loadVisualGestureLogs();
-      navigateToGestureScreen('gesture-screen-landing');
+      if (typeof window !== 'undefined' && window.unifiedUI && typeof window.unifiedUI.refreshTemplates === 'function') {
+        window.unifiedUI.refreshTemplates();
+      }
+      if (document.getElementById('tab-unified')?.classList.contains('active')) {
+        resetCreateEnrollmentUI();
+        renderUpdateSelectTemplates(username);
+      } else {
+        navigateToGestureScreen('gesture-screen-landing');
+      }
     } else {
       alert('Enrollment error: ' + (data.detail || 'Failed to save template.'));
     }
@@ -2358,7 +2435,10 @@ async function renderUpdateSelectTemplates(username) {
           <span class="badge" style="background:rgba(52,211,153,0.15); color:#34d399; font-size:0.7rem;">Active</span>
         </div>
         <div style="margin-bottom:14px;">${sequenceHtml}</div>
-        <div style="display:flex; justify-content:flex-end;">
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button class="btn btn-secondary" onclick="deleteVisualGestureTemplate(${t.id})" style="border-color:rgba(248,113,113,0.4); color:#f87171; font-weight:600; padding:8px 12px; font-size:0.82rem;" title="Delete Signature">
+            Delete
+          </button>
           <button class="btn btn-secondary" onclick="selectSignatureForUpdate(${t.id})" style="border-color:rgba(192,132,252,0.4); color:#c084fc; font-weight:600; padding:8px 16px; font-size:0.82rem;">
             Select & Authenticate →
           </button>
@@ -2978,7 +3058,14 @@ async function finalizeModifyEnrollment() {
       activeUpdateAuthToken = null;
       loadUserVisualGestureTemplates(username);
       loadVisualGestureLogs();
-      navigateToGestureScreen('gesture-screen-landing');
+      if (typeof window !== 'undefined' && window.unifiedUI && typeof window.unifiedUI.refreshTemplates === 'function') {
+        window.unifiedUI.refreshTemplates();
+      }
+      if (document.getElementById('tab-unified')?.classList.contains('active')) {
+        navigateToGestureScreen('gesture-screen-update-select');
+      } else {
+        navigateToGestureScreen('gesture-screen-landing');
+      }
     } else {
       alert('Update Error: ' + (data.detail || 'Failed to update template.'));
     }
@@ -3675,8 +3762,11 @@ window.deleteVisualGestureTemplate = async function (templateId) {
     });
     if (res.ok) {
       loadUserVisualGestureTemplates(username);
-      if (activeGestureScreen === 'gesture-screen-update-select') {
+      if (activeGestureScreen === 'gesture-screen-update-select' || document.getElementById('tab-unified')?.classList.contains('active')) {
         renderUpdateSelectTemplates(username);
+      }
+      if (typeof window !== 'undefined' && window.unifiedUI && typeof window.unifiedUI.refreshTemplates === 'function') {
+        window.unifiedUI.refreshTemplates();
       }
     } else {
       const errData = await res.json().catch(() => ({}));
@@ -3752,3 +3842,12 @@ window.loadVisualGestureLogs = async function () {
     console.error('Failed to load visual gesture logs:', err);
   }
 };
+
+window.mountGestureModules = mountGestureModules;
+window.mountCameraTo = mountCameraTo;
+window.stopStudioCamera = stopStudioCamera;
+window.navigateToGestureScreen = navigateToGestureScreen;
+window.renderUpdateSelectTemplates = renderUpdateSelectTemplates;
+window.updateCreateTargetSequence = updateCreateTargetSequence;
+window.resetCreateEnrollmentUI = resetCreateEnrollmentUI;
+window.getActiveGestureUser = getActiveGestureUser;

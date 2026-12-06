@@ -22,6 +22,7 @@ class UnifiedVerificationUI {
     this.gestureTemplates = [];
     this.selectedGestureTemplate = null;
     this._templateLoadSeq = 0;
+    this.activeSubTab = 'unified-subtab-verify';
   }
 
   init() {
@@ -34,6 +35,14 @@ class UnifiedVerificationUI {
     if (gestureSel) {
       gestureSel.addEventListener('change', () => this.onGestureSelectionChanged());
     }
+    document.querySelectorAll('.unified-subnav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-unified-subtab');
+        if (targetId) {
+          this.switchSubTab(targetId);
+        }
+      });
+    });
   }
 
   getActiveUser() {
@@ -62,14 +71,153 @@ class UnifiedVerificationUI {
     return this.session;
   }
 
+  _mountUnifiedModules() {
+    if (typeof window === 'undefined') return;
+    if (window.faceStudio && typeof window.faceStudio.mountModules === 'function') {
+      window.faceStudio.mountModules('unified');
+    }
+    if (typeof window.mountGestureModules === 'function') {
+      window.mountGestureModules('unified');
+    }
+  }
+
+  _stopAllCameras() {
+    this.stopSession();
+    if (typeof window !== 'undefined') {
+      if (window.faceStudio && typeof window.faceStudio.stopCamera === 'function') {
+        window.faceStudio.stopCamera();
+      }
+      if (typeof window.stopStudioCamera === 'function') {
+        window.stopStudioCamera();
+      }
+    }
+  }
+
+  _syncBadgeMirror(mirrorId, sourceBadge) {
+    const mirror = document.getElementById(mirrorId);
+    if (!mirror || !sourceBadge) return;
+    mirror.textContent = sourceBadge.textContent;
+    mirror.style.color = sourceBadge.style.color;
+    mirror.style.borderColor = sourceBadge.style.borderColor;
+    mirror.style.background = sourceBadge.style.background;
+  }
+
+  switchSubTab(targetId) {
+    // Safe camera teardown before changing sections
+    this._stopAllCameras();
+
+    this.activeSubTab = targetId;
+
+    document.querySelectorAll('.unified-subnav-btn').forEach(btn => {
+      if (btn.getAttribute('data-unified-subtab') === targetId) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    });
+
+    document.querySelectorAll('.unified-subtab-panel').forEach(panel => {
+      if (panel.id === targetId) {
+        panel.classList.add('active');
+        panel.style.display = 'block';
+      } else {
+        panel.classList.remove('active');
+        panel.style.display = 'none';
+      }
+    });
+
+    this._mountUnifiedModules();
+
+    if (targetId === 'unified-subtab-enroll' && typeof window !== 'undefined') {
+      if (typeof window.mountCameraTo === 'function') {
+        window.mountCameraTo('camera-mount-create');
+      }
+      if (typeof window.updateCreateTargetSequence === 'function') {
+        window.updateCreateTargetSequence();
+      }
+      if (typeof window.resetCreateEnrollmentUI === 'function') {
+        window.resetCreateEnrollmentUI();
+      }
+    } else if (targetId === 'unified-subtab-templates' && typeof window !== 'undefined') {
+      if (window.faceStudio) {
+        if (typeof window.faceStudio.loadTemplateStatus === 'function') {
+          window.faceStudio.loadTemplateStatus();
+        }
+        if (typeof window.faceStudio.loadShadowLogs === 'function') {
+          window.faceStudio.loadShadowLogs(0);
+        }
+      }
+      if (typeof window.navigateToGestureScreen === 'function') {
+        window.navigateToGestureScreen('gesture-screen-update-select');
+      } else if (typeof window.renderUpdateSelectTemplates === 'function') {
+        window.renderUpdateSelectTemplates(this.getActiveUser());
+      }
+      if (typeof window.loadVisualGestureLogs === 'function') {
+        window.loadVisualGestureLogs();
+      }
+    } else if (targetId === 'unified-subtab-verify') {
+      this.refreshTemplates();
+    }
+  }
+
   async onTabActivated() {
+    this._mountUnifiedModules();
     await this.refreshTemplates();
+    if (this.activeSubTab === 'unified-subtab-enroll' && typeof window !== 'undefined') {
+      if (typeof window.mountCameraTo === 'function') {
+        window.mountCameraTo('camera-mount-create');
+      }
+      if (typeof window.updateCreateTargetSequence === 'function') {
+        window.updateCreateTargetSequence();
+      }
+    } else if (this.activeSubTab === 'unified-subtab-templates' && typeof window !== 'undefined') {
+      if (window.faceStudio) {
+        if (typeof window.faceStudio.loadTemplateStatus === 'function') {
+          window.faceStudio.loadTemplateStatus();
+        }
+        if (typeof window.faceStudio.loadShadowLogs === 'function') {
+          window.faceStudio.loadShadowLogs(0);
+        }
+      }
+      if (typeof window.renderUpdateSelectTemplates === 'function') {
+        window.renderUpdateSelectTemplates(this.getActiveUser());
+      }
+      if (typeof window.loadVisualGestureLogs === 'function') {
+        window.loadVisualGestureLogs();
+      }
+    }
   }
 
   async onUserChanged() {
-    this.stopSession();
+    this._stopAllCameras();
+    if (typeof window !== 'undefined') {
+      if (window.faceStudio && typeof window.faceStudio.resetEnrollment === 'function') {
+        window.faceStudio.resetEnrollment();
+      }
+      if (typeof window.resetCreateEnrollmentUI === 'function') {
+        window.resetCreateEnrollmentUI();
+      }
+    }
     this._resetResultCards();
     await this.refreshTemplates();
+    if (this.activeSubTab === 'unified-subtab-templates' && typeof window !== 'undefined') {
+      if (window.faceStudio) {
+        if (typeof window.faceStudio.loadTemplateStatus === 'function') {
+          window.faceStudio.loadTemplateStatus();
+        }
+        if (typeof window.faceStudio.loadShadowLogs === 'function') {
+          window.faceStudio.loadShadowLogs(0);
+        }
+      }
+      if (typeof window.navigateToGestureScreen === 'function') {
+        window.navigateToGestureScreen('gesture-screen-update-select');
+      } else if (typeof window.renderUpdateSelectTemplates === 'function') {
+        window.renderUpdateSelectTemplates(this.getActiveUser());
+      }
+      if (typeof window.loadVisualGestureLogs === 'function') {
+        window.loadVisualGestureLogs();
+      }
+    }
   }
 
   onGestureSelectionChanged() {
@@ -150,6 +298,7 @@ class UnifiedVerificationUI {
         faceBadge.style.borderColor = 'rgba(251,191,36,0.35)';
         faceBadge.style.background = 'rgba(251,191,36,0.1)';
       }
+      this._syncBadgeMirror('unified-enroll-face-status', faceBadge);
     }
 
     this.gestureTemplates = (!gestureFailed && gestureData && Array.isArray(gestureData.templates))
@@ -197,6 +346,7 @@ class UnifiedVerificationUI {
         gestureBadge.style.borderColor = 'rgba(251,191,36,0.35)';
         gestureBadge.style.background = 'rgba(251,191,36,0.1)';
       }
+      this._syncBadgeMirror('unified-enroll-gesture-status', gestureBadge);
     }
 
     this._updateStartButtonAvailability();

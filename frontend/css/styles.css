@@ -2166,3 +2166,85 @@ input:focus, textarea:focus, select:focus {
 .face-sample-retake-btn:hover {
   text-decoration: underline;
 }
+
+/* Unified Studio Sub-navigation (Phase U-3.4) */
+.unified-subnav-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 1rem;
+  padding: 6px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+
+.unified-subnav-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.unified-subnav-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.unified-subnav-btn.active {
+  color: #e0f2fe;
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.12);
+}
+
+.unified-subtab-panel {
+  width: 100%;
+}
+
+/* Unified Studio Section Headers & Dividers (Phase U-3.5) */
+.unified-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1rem;
+  padding: 10px 14px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 3px solid #38bdf8;
+  border-radius: 8px;
+}
+
+.unified-section-kicker {
+  font-size: 0.68rem;
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+  color: #38bdf8;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.unified-section-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin: 0;
+  letter-spacing: 0.03em;
+}
+
+.unified-section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.25), rgba(255, 255, 255, 0.06), transparent);
+  margin: 1.75rem 0 1.5rem 0;
+}
+
+#tab-unified #btn-back-to-choice-from-create,
+#tab-unified #btn-back-to-choice-from-update-select {
+  display: none;
+}

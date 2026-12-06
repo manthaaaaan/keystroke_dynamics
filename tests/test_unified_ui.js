@@ -11,13 +11,22 @@ const path = require('path');
 
 function createMockEl(id = '', tag = 'div') {
   const children = [];
-  return {
+  const el = {
     id,
     tagName: tag.toUpperCase(),
     style: {},
     value: '',
     disabled: false,
     textContent: '',
+    parentElement: null,
+    _classes: new Set(),
+    classList: {
+      add: (c) => el._classes.add(c),
+      remove: (c) => el._classes.delete(c),
+      contains: (c) => el._classes.has(c)
+    },
+    getAttribute: (attr) => (el._attrs && el._attrs[attr]) || null,
+    _attrs: {},
     get innerHTML() { return ''; },
     set innerHTML(v) { if (v === '') children.length = 0; },
     srcObject: null,
@@ -27,7 +36,15 @@ function createMockEl(id = '', tag = 'div') {
     width: 640,
     height: 480,
     play: async () => {},
-    appendChild: (c) => children.push(c),
+    appendChild: (c) => {
+      if (c.parentElement && c.parentElement._children) {
+        const idx = c.parentElement._children.indexOf(c);
+        if (idx >= 0) c.parentElement._children.splice(idx, 1);
+      }
+      c.parentElement = el;
+      children.push(c);
+      return c;
+    },
     addEventListener: () => {},
     _children: children,
     getContext: () => ({
@@ -62,6 +79,7 @@ function createMockEl(id = '', tag = 'div') {
     }),
     toDataURL: () => 'data:image/jpeg;base64,MOCKUNIFIEDUI'
   };
+  return el;
 }
 
 function setupUiEnv() {
@@ -90,6 +108,7 @@ function setupUiEnv() {
   global.document = {
     hidden: false,
     getElementById: (id) => elements[id] || null,
+    querySelectorAll: () => [],
     createElement: (tag) => createMockEl('', tag),
     addEventListener: () => {},
     removeEventListener: () => {}
@@ -124,8 +143,12 @@ const { UnifiedVerificationUI } = require('../frontend/js/unified_verification_u
 
 function testHtmlJsIntegration() {
   const html = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'index.html'), 'utf8');
+  const appJs = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'js', 'app.js'), 'utf8');
   assert(html.includes('data-target="tab-unified"'), 'index.html must include EXP U nav tab');
   assert(html.includes('id="tab-unified"'), 'index.html must include tab-unified section');
+  assert(!html.includes('tab-monitor'), 'index.html must not include removed Phase 5 tab-monitor');
+  assert(!html.includes('Wi-Vi') && !html.includes('PHASE 5'), 'index.html must not include Phase 5 Wi-Vi references');
+  assert(!appJs.includes('Pending (') && !appJs.includes('PENDING ('), 'app.js must not display Pending (0/3) indicators');
   assert(html.includes('unified_biometric_session.js'), 'index.html must load unified_biometric_session.js');
   assert(html.includes('unified_verification_ui.js'), 'index.html must load unified_verification_ui.js');
 
@@ -340,13 +363,247 @@ async function testNativeFetchBindingAndIndependentTemplateLoading() {
   console.log('✓ testNativeFetchBindingAndIndependentTemplateLoading passed');
 }
 
+async function testUnifiedSubtabsAndFaceModuleReparenting() {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'index.html'), 'utf8');
+
+  // 1. Verify zero duplicate DOM IDs across frontend/index.html
+  const idMatches = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+  const seenIds = new Set();
+  const duplicates = [];
+  for (const id of idMatches) {
+    if (seenIds.has(id)) duplicates.push(id);
+    seenIds.add(id);
+  }
+  assert.strictEqual(duplicates.length, 0, `Duplicate DOM IDs found in index.html: ${duplicates.join(', ')}`);
+
+  // 2. Verify required Phase U-3.4 subtabs and mount points exist
+  const requiredIds = [
+    'unified-subtab-enroll', 'unified-subtab-templates', 'unified-subtab-verify',
+    'face-enroll-standalone-mount', 'face-template-standalone-mount', 'face-logs-standalone-mount',
+    'unified-face-enroll-mount', 'unified-face-template-mount', 'unified-face-logs-mount',
+    'face-enroll-module-root', 'face-template-module-root', 'face-logs-module-root'
+  ];
+  for (const id of requiredIds) {
+    assert(html.includes(`id="${id}"`), `index.html missing Phase U-3.4 id="${id}"`);
+  }
+
+  // 3. Setup DOM environment with standalone & unified mounts and FaceVerificationStudio
+  const { elements } = setupUiEnv();
+  const extraIds = [
+    ...requiredIds,
+    'tab-unified', 'tab-face', 'face-active-user-select'
+  ];
+  extraIds.forEach(id => { elements[id] = createMockEl(id); });
+  elements['face-active-user-select'].value = 'alice_admin';
+  elements['unified-user-select'].value = 'carol_sec';
+
+  // Initial standalone parentage
+  elements['face-enroll-standalone-mount'].appendChild(elements['face-enroll-module-root']);
+  elements['face-template-standalone-mount'].appendChild(elements['face-template-module-root']);
+  elements['face-logs-standalone-mount'].appendChild(elements['face-logs-module-root']);
+
+  const subnavButtons = ['unified-subtab-enroll', 'unified-subtab-templates', 'unified-subtab-verify'].map(subId => {
+    const btn = createMockEl('', 'button');
+    btn._attrs['data-unified-subtab'] = subId;
+    if (subId === 'unified-subtab-verify') btn.classList.add('active');
+    return btn;
+  });
+  const subtabPanels = [
+    elements['unified-subtab-enroll'],
+    elements['unified-subtab-templates'],
+    elements['unified-subtab-verify']
+  ];
+  elements['unified-subtab-verify'].classList.add('active');
+
+  global.document.querySelectorAll = (selector) => {
+    if (selector === '.unified-subnav-btn') return subnavButtons;
+    if (selector === '.unified-subtab-panel') return subtabPanels;
+    return [];
+  };
+
+  // Load FaceVerificationStudio in a clean mock global
+  const faceStudioSrc = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'js', 'face_verification_studio.js'), 'utf8');
+  const FaceVerificationStudio = new Function(`${faceStudioSrc}; return FaceVerificationStudio;`)();
+
+  const studioCalls = { stopCamera: 0, resetEnrollment: 0, loadTemplateStatus: 0, loadShadowLogs: 0 };
+  const studio = new FaceVerificationStudio();
+  studio.stopCamera = () => { studioCalls.stopCamera++; };
+  studio.resetEnrollment = () => { studioCalls.resetEnrollment++; };
+  studio.loadTemplateStatus = () => { studioCalls.loadTemplateStatus++; };
+  studio.loadShadowLogs = () => { studioCalls.loadShadowLogs++; };
+  global.window.faceStudio = studio;
+
+  // Verify identity context switching: standalone vs unified active
+  assert.strictEqual(studio.getActiveUser(), 'alice_admin');
+  elements['tab-unified'].classList.add('active');
+  assert.strictEqual(studio.getActiveUser(), 'carol_sec');
+
+  const ui = new UnifiedVerificationUI({
+    fetchFn: async (url) => {
+      if (url.includes('/api/face/templates/')) {
+        return { ok: true, json: async () => ({ has_active_template: true, template: { id: 1 } }) };
+      }
+      return { ok: true, json: async () => ({ templates: [{ id: 11, signature_name: 'Wave', sequence: ['OPEN_PALM'] }] }) };
+    }
+  });
+  let stopSessionCalls = 0;
+  const origStopSession = ui.stopSession.bind(ui);
+  ui.stopSession = () => { stopSessionCalls++; return origStopSession(); };
+
+  // Activating unified tab mounts face modules into unified mounts
+  await ui.onTabActivated();
+  assert.strictEqual(elements['face-enroll-module-root'].parentElement, elements['unified-face-enroll-mount']);
+  assert.strictEqual(elements['face-template-module-root'].parentElement, elements['unified-face-template-mount']);
+  assert.strictEqual(elements['face-logs-module-root'].parentElement, elements['unified-face-logs-mount']);
+  assert.strictEqual(elements['face-enroll-standalone-mount']._children.length, 0);
+
+  // Switching to Enrollment tears down cameras and displays enroll panel
+  ui.switchSubTab('unified-subtab-enroll');
+  assert.strictEqual(stopSessionCalls, 1);
+  assert.strictEqual(studioCalls.stopCamera, 1);
+  assert.strictEqual(elements['unified-subtab-enroll'].style.display, 'block');
+  assert.strictEqual(elements['unified-subtab-verify'].style.display, 'none');
+
+  // Switching to Template Management tears down cameras and loads template + shadow logs
+  ui.switchSubTab('unified-subtab-templates');
+  assert.strictEqual(stopSessionCalls, 2);
+  assert.strictEqual(studioCalls.stopCamera, 2);
+  assert.strictEqual(studioCalls.loadTemplateStatus, 1);
+  assert.strictEqual(studioCalls.loadShadowLogs, 1);
+  assert.strictEqual(elements['unified-subtab-templates'].style.display, 'block');
+
+  // Changing identity on Template Management resets enrollment, stops camera, and reloads template/logs
+  await ui.onUserChanged();
+  assert.strictEqual(studioCalls.stopCamera, 3);
+  assert.strictEqual(studioCalls.resetEnrollment, 1);
+  assert.strictEqual(studioCalls.loadTemplateStatus, 2);
+  assert.strictEqual(studioCalls.loadShadowLogs, 2);
+
+  // Returning to standalone EXP F remounts modules back to standalone mounts
+  studio.onTabActivated();
+  assert.strictEqual(elements['face-enroll-module-root'].parentElement, elements['face-enroll-standalone-mount']);
+  assert.strictEqual(elements['face-template-module-root'].parentElement, elements['face-template-standalone-mount']);
+  assert.strictEqual(elements['face-logs-module-root'].parentElement, elements['face-logs-standalone-mount']);
+
+  console.log('✓ testUnifiedSubtabsAndFaceModuleReparenting passed');
+}
+
+async function testUnifiedGestureIntegration() {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'index.html'), 'utf8');
+  const appJs = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'js', 'app.js'), 'utf8');
+
+  // 1. Verify HTML mounts and separated FACE ENROLLMENT / GESTURE ENROLLMENT sections
+  const requiredGestureIds = [
+    'unified-gesture-error-mount', 'unified-enroll-face-status', 'unified-enroll-gesture-status',
+    'unified-gesture-enroll-mount', 'unified-gesture-manage-mount',
+    'unified-gesture-update-select-mount', 'unified-gesture-update-verify-mount',
+    'unified-gesture-update-enroll-mount', 'unified-gesture-logs-mount',
+    'gesture-error-standalone-mount', 'gesture-logs-standalone-mount', 'gesture-logs-module-root',
+    'gesture-create-standalone-mount', 'gesture-create-module-root',
+    'gesture-update-select-standalone-mount', 'gesture-update-select-module-root',
+    'gesture-update-verify-standalone-mount', 'gesture-update-verify-module-root',
+    'gesture-update-enroll-standalone-mount', 'gesture-update-enroll-module-root'
+  ];
+  for (const id of requiredGestureIds) {
+    assert(html.includes(`id="${id}"`), `index.html missing Phase U-3.5 id="${id}"`);
+  }
+  assert(html.includes('FACE ENROLLMENT') && html.includes('GESTURE ENROLLMENT'), 'Enrollment subtab must clearly separate FACE ENROLLMENT and GESTURE ENROLLMENT');
+  assert(html.includes('FACE TEMPLATE MANAGEMENT') && html.includes('GESTURE TEMPLATE MANAGEMENT'), 'Template Management subtab must clearly separate FACE and GESTURE sections');
+
+  // 2. Verify app.js preserves 2-5 sequence restriction, 3 calibration attempts, update auth token, delete, and unified identity
+  assert(appJs.includes('getActiveGestureUser'), 'app.js must define getActiveGestureUser');
+  assert(appJs.includes('unified-user-select'), 'getActiveGestureUser must support unified-user-select');
+  assert(appJs.includes('mountGestureModules'), 'app.js must define mountGestureModules');
+  assert(appJs.includes('deleteVisualGestureTemplate(${t.id})'), 'renderUpdateSelectTemplates must expose deleteVisualGestureTemplate');
+  assert(appJs.includes('selectSignatureForUpdate(${t.id})'), 'renderUpdateSelectTemplates must expose selectSignatureForUpdate');
+
+  // 3. Setup DOM & test UnifiedVerificationUI gesture lifecycle, badge mirroring, camera teardown, and reparenting
+  const { elements } = setupUiEnv();
+  [
+    ...requiredGestureIds,
+    'unified-subtab-enroll', 'unified-subtab-templates', 'unified-subtab-verify',
+    'tab-unified', 'tab-gesture', 'gesture-active-user-select', 'gesture-error-banner'
+  ].forEach(id => { elements[id] = createMockEl(id); });
+  elements['unified-user-select'].value = 'alice_admin';
+
+  const subnavButtons = ['unified-subtab-enroll', 'unified-subtab-templates', 'unified-subtab-verify'].map(subId => {
+    const btn = createMockEl('', 'button');
+    btn._attrs['data-unified-subtab'] = subId;
+    if (subId === 'unified-subtab-verify') btn.classList.add('active');
+    return btn;
+  });
+  const subtabPanels = [
+    elements['unified-subtab-enroll'],
+    elements['unified-subtab-templates'],
+    elements['unified-subtab-verify']
+  ];
+  global.document.querySelectorAll = (selector) => {
+    if (selector === '.unified-subnav-btn') return subnavButtons;
+    if (selector === '.unified-subtab-panel') return subtabPanels;
+    return [];
+  };
+
+  const calls = {
+    mountGesture: [],
+    mountCameraTo: [],
+    stopStudioCamera: 0,
+    updateCreateSeq: 0,
+    resetCreateUI: 0,
+    navGesture: [],
+    loadGestureLogs: 0,
+    renderUpdateSelect: []
+  };
+  global.window.mountGestureModules = (mode) => { calls.mountGesture.push(mode); };
+  global.window.mountCameraTo = (id) => { calls.mountCameraTo.push(id); };
+  global.window.stopStudioCamera = () => { calls.stopStudioCamera++; };
+  global.window.updateCreateTargetSequence = () => { calls.updateCreateSeq++; };
+  global.window.resetCreateEnrollmentUI = () => { calls.resetCreateUI++; };
+  global.window.navigateToGestureScreen = (scr) => { calls.navGesture.push(scr); };
+  global.window.loadVisualGestureLogs = () => { calls.loadGestureLogs++; };
+  global.window.renderUpdateSelectTemplates = (u) => { calls.renderUpdateSelect.push(u); };
+
+  const ui = new UnifiedVerificationUI({
+    fetchFn: async (url) => {
+      if (url.includes('/api/face/templates/')) {
+        return { ok: true, json: async () => ({ has_active_template: false, template: null }) };
+      }
+      return { ok: true, json: async () => ({ templates: [{ id: 12, signature_name: 'Two-Step', sequence: ['DOUBLE_BLINK', 'OPEN_PALM'] }] }) };
+    }
+  });
+
+  await ui.onTabActivated();
+  assert.strictEqual(calls.mountGesture[0], 'unified');
+  assert.strictEqual(elements['unified-enroll-face-status'].textContent, 'Face Template: Missing');
+  assert.strictEqual(elements['unified-enroll-gesture-status'].textContent, 'Gesture Template: 1 Enrolled');
+
+  ui.switchSubTab('unified-subtab-enroll');
+  assert.strictEqual(calls.stopStudioCamera, 1);
+  assert(calls.mountCameraTo.includes('camera-mount-create'));
+  assert.strictEqual(calls.updateCreateSeq, 1);
+  assert.strictEqual(calls.resetCreateUI, 1);
+
+  ui.switchSubTab('unified-subtab-templates');
+  assert.strictEqual(calls.stopStudioCamera, 2);
+  assert(calls.navGesture.includes('gesture-screen-update-select'));
+  assert.strictEqual(calls.loadGestureLogs, 1);
+
+  await ui.onUserChanged();
+  assert.strictEqual(calls.stopStudioCamera, 3);
+  assert.strictEqual(calls.resetCreateUI, 2);
+  assert.strictEqual(calls.loadGestureLogs, 2);
+
+  console.log('✓ testUnifiedGestureIntegration passed');
+}
+
 async function runAll() {
   console.log('Running Phase U-3 UnifiedVerificationUI Integration Tests...');
   testHtmlJsIntegration();
   await testTemplatePreflightAndGating();
   await testUnifiedVerdictMatrixAndCleanup();
   await testNativeFetchBindingAndIndependentTemplateLoading();
-  console.log('\nAll 4 Phase U-3 integration test suites passed!\n');
+  await testUnifiedSubtabsAndFaceModuleReparenting();
+  await testUnifiedGestureIntegration();
+  console.log('\nAll 6 Phase U-3 / U-3.4 / U-3.5 integration test suites passed!\n');
 }
 
 runAll().catch(err => {
