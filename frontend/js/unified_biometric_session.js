@@ -415,14 +415,36 @@ class UnifiedBiometricSession {
 
     // 2. Feed same frame to Gesture Engine (only pass face landmarks when single face is present)
     const gestureFaceInput = faceCount === 1 ? faceResult : { faceLandmarks: [], faceBlendshapes: [] };
-    const telemetry = this.gestureEngine.processDetectionResults(
-      gestureFaceInput,
-      handResult,
-      now,
-      vw,
-      vh,
-      { draw: Boolean(this.overlayCtx) }
-    );
+    let telemetry;
+    if (this.overlayCtx) {
+      // #unified-video is CSS-mirrored (scaleX(-1)), whereas #unified-overlay is unmirrored
+      // because _renderFaceReticle mirrors its own coordinates; flip canvas horizontally only
+      // while VisualGestureCapture draws its raw [0..1] eye & hand landmarks.
+      this.overlayCtx.save();
+      this.overlayCtx.translate(vw, 0);
+      this.overlayCtx.scale(-1, 1);
+      try {
+        telemetry = this.gestureEngine.processDetectionResults(
+          gestureFaceInput,
+          handResult,
+          now,
+          vw,
+          vh,
+          { draw: true }
+        );
+      } finally {
+        this.overlayCtx.restore();
+      }
+    } else {
+      telemetry = this.gestureEngine.processDetectionResults(
+        gestureFaceInput,
+        handResult,
+        now,
+        vw,
+        vh,
+        { draw: false }
+      );
+    }
     this.latestTelemetry = telemetry;
 
     // Draw dynamic face tracking reticle on shared overlay canvas
@@ -892,7 +914,7 @@ class UnifiedBiometricSession {
         try {
           track.onended = null;
           track.stop();
-        } catch (e) {}
+        } catch (e) { }
       });
       this.stream = null;
     }
